@@ -10,12 +10,15 @@
   const LADDER_W = 36;
   const LADDER_GRAB = 24;
 
-  // 물리 상수 (아이 친화적 오리지널 전진 점프 조작감)
+  // 물리 상수 (살짝 누르면 기본 점프, 쭉 누르면 긴 점프!)
   const RUN_SPEED = 200;
-  const JUMP_FORWARD_SPEED = 195;
+  const JUMP_SHORT_VX = 132;
+  const JUMP_LONG_VX = 212;
+  const JUMP_VEL_SHORT = -305;
+  const JUMP_HOLD_MAX = 0.24;
+  const JUMP_HOLD_GRAV_MULT = 0.44;
   const CLIMB_SPEED = 155;
   const GRAVITY = 1150;
-  const JUMP_VEL = -385;
   const COYOTE_TIME = 0.12;
   const JUMP_BUFFER = 0.12;
 
@@ -82,6 +85,8 @@
     ladderX: 0,
     isJumping: false,
     jumpVx: 0,
+    jumpDir: 1,
+    jumpHoldTime: 0,
     fallStartY: FLOOR_Y[0],
     coyote: 0,
     anim: 0,
@@ -171,6 +176,8 @@
     player.onLadder = false;
     player.isJumping = false;
     player.jumpVx = 0;
+    player.jumpDir = 1;
+    player.jumpHoldTime = 0;
     player.fallStartY = FLOOR_Y[st.start.f];
     player.coyote = COYOTE_TIME;
     player.anim = 0;
@@ -320,15 +327,17 @@
     }
 
     if (player.onLadder) {
-      // 점프로 사다리에서 뛰어내리기 (바라보는/입력한 방향으로 앞으로 점프!)
+      // 점프로 사다리에서 뛰어내리기 (살짝=기본 점프, 쭉=긴 점프)
       if (jumpBufferTimer > 0) {
         const dir = input.left ? -1 : input.right ? 1 : player.facing;
         player.facing = dir;
         player.onLadder = false;
         player.isJumping = true;
-        player.jumpVx = dir * JUMP_FORWARD_SPEED;
+        player.jumpDir = dir;
+        player.jumpHoldTime = 0;
+        player.jumpVx = dir * JUMP_SHORT_VX;
         player.vx = player.jumpVx;
-        player.vy = JUMP_VEL * 0.92;
+        player.vy = JUMP_VEL_SHORT * 0.94;
         player.fallStartY = null; // 사다리에서 뛰어내릴 때는 추락 판정 제외
         jumpBufferTimer = 0;
         window.RaccoonAudio.playJump();
@@ -404,6 +413,13 @@
           window.RaccoonAudio.playWalk();
         }
       } else if (player.isJumping) {
+        // 점프 버튼을 쭉 누르고 있는 동안 더 높고 멀리(긴 점프) 가속!
+        if (input.jump && player.jumpHoldTime < JUMP_HOLD_MAX && player.vy < 0) {
+          player.jumpHoldTime += dt;
+          const t = Math.min(1, player.jumpHoldTime / JUMP_HOLD_MAX);
+          const curSpeed = JUMP_SHORT_VX + (JUMP_LONG_VX - JUMP_SHORT_VX) * t;
+          player.jumpVx = player.jumpDir * curSpeed;
+        }
         player.vx = player.jumpVx;
       } else {
         player.vx = moveX * RUN_SPEED;
@@ -418,14 +434,16 @@
         player.coyote -= dt;
       }
 
-      // 오리지널 너구리 스타일 전진 점프 (점프만 눌러도 바라보는 방향으로 폴짝!)
+      // 오리지널 너구리 스타일 전진 점프 (살짝=기본 점프, 쭉=긴 점프!)
       if (jumpBufferTimer > 0 && player.coyote > 0) {
         const dir = moveX !== 0 ? moveX : player.facing;
         player.facing = dir;
         player.isJumping = true;
-        player.jumpVx = dir * JUMP_FORWARD_SPEED;
+        player.jumpDir = dir;
+        player.jumpHoldTime = 0;
+        player.jumpVx = dir * JUMP_SHORT_VX;
         player.vx = player.jumpVx;
-        player.vy = JUMP_VEL;
+        player.vy = JUMP_VEL_SHORT;
         player.fallStartY = player.y;
         player.onGround = false;
         player.coyote = 0;
@@ -434,9 +452,11 @@
         spawnBurst(player.x, player.y, ["#ffffff", "#fde68a"], 6);
       }
 
-      // 중력 및 위치 이동
+      // 중력 및 위치 이동 (점프 유지 중엔 중력을 줄여 긴 포물선 형성)
       const prevY = player.y;
-      player.vy = Math.min(player.vy + GRAVITY * dt, 780);
+      const holdingLongJump = player.isJumping && input.jump && player.jumpHoldTime < JUMP_HOLD_MAX && player.vy < 0;
+      const curGrav = holdingLongJump ? GRAVITY * JUMP_HOLD_GRAV_MULT : GRAVITY;
+      player.vy = Math.min(player.vy + curGrav * dt, 780);
       player.x += player.vx * dt;
       player.y += player.vy * dt;
 
@@ -460,6 +480,7 @@
               player.onGround = true;
               player.isJumping = false;
               player.jumpVx = 0;
+              player.jumpHoldTime = 0;
               player.fallStartY = fy;
               if (fellTooFar) {
                 triggerFallDeath("fall");
