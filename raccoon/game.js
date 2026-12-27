@@ -10,11 +10,12 @@
   const LADDER_W = 36;
   const LADDER_GRAB = 24;
 
-  // 물리 상수 (아이 친화적 부드러운 조작감)
-  const RUN_SPEED = 205;
+  // 물리 상수 (아이 친화적 오리지널 전진 점프 조작감)
+  const RUN_SPEED = 200;
+  const JUMP_FORWARD_SPEED = 195;
   const CLIMB_SPEED = 155;
   const GRAVITY = 1150;
-  const JUMP_VEL = -395;
+  const JUMP_VEL = -385;
   const COYOTE_TIME = 0.12;
   const JUMP_BUFFER = 0.12;
 
@@ -62,6 +63,8 @@
     onGround: true,
     onLadder: false,
     ladderX: 0,
+    isJumping: false,
+    jumpVx: 0,
     coyote: 0,
     anim: 0,
   };
@@ -83,8 +86,8 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "stage-chip" + (i === stageIdx ? " active" : "");
-      btn.textContent = `${i + 1}단계`;
-      btn.title = st.name;
+      btn.textContent = `${i + 1}`;
+      btn.title = `${i + 1}단계 - ${st.name}`;
       btn.addEventListener("click", () => {
         window.RaccoonAudio.unlock();
         stageIdx = i;
@@ -123,6 +126,8 @@
     player.facing = 1;
     player.onGround = true;
     player.onLadder = false;
+    player.isJumping = false;
+    player.jumpVx = 0;
     player.coyote = COYOTE_TIME;
     player.anim = 0;
 
@@ -233,9 +238,14 @@
     }
 
     if (player.onLadder) {
-      // 점프로 사다리에서 뛰어내리기
+      // 점프로 사다리에서 뛰어내리기 (바라보는/입력한 방향으로 앞으로 점프!)
       if (jumpBufferTimer > 0) {
+        const dir = input.left ? -1 : input.right ? 1 : player.facing;
+        player.facing = dir;
         player.onLadder = false;
+        player.isJumping = true;
+        player.jumpVx = dir * JUMP_FORWARD_SPEED;
+        player.vx = player.jumpVx;
         player.vy = JUMP_VEL * 0.92;
         jumpBufferTimer = 0;
         window.RaccoonAudio.playJump();
@@ -297,14 +307,24 @@
         }
       }
     } else {
-      // 좌우 이동
+      // 좌우 이동 (오리지널 점프 중에는 앞쪽으로 포물선 이동 유지)
       let moveX = 0;
       if (input.left) moveX -= 1;
       if (input.right) moveX += 1;
-      player.vx = moveX * RUN_SPEED;
-      if (moveX !== 0) {
-        player.facing = moveX;
-        if (player.onGround) player.anim += dt * 11;
+
+      if (player.onGround) {
+        player.isJumping = false;
+        player.vx = moveX * RUN_SPEED;
+        if (moveX !== 0) {
+          player.facing = moveX;
+          player.anim += dt * 11;
+          window.RaccoonAudio.playWalk();
+        }
+      } else if (player.isJumping) {
+        player.vx = player.jumpVx;
+      } else {
+        player.vx = moveX * RUN_SPEED;
+        if (moveX !== 0) player.facing = moveX;
       }
 
       // 코요테 타임
@@ -314,8 +334,13 @@
         player.coyote -= dt;
       }
 
-      // 점프
+      // 오리지널 너구리 스타일 전진 점프 (점프만 눌러도 바라보는 방향으로 폴짝!)
       if (jumpBufferTimer > 0 && player.coyote > 0) {
+        const dir = moveX !== 0 ? moveX : player.facing;
+        player.facing = dir;
+        player.isJumping = true;
+        player.jumpVx = dir * JUMP_FORWARD_SPEED;
+        player.vx = player.jumpVx;
         player.vy = JUMP_VEL;
         player.onGround = false;
         player.coyote = 0;
@@ -347,6 +372,8 @@
               player.y = fy;
               player.vy = 0;
               player.onGround = true;
+              player.isJumping = false;
+              player.jumpVx = 0;
               break;
             }
           }
@@ -394,6 +421,7 @@
     if (collectedFruits >= totalFruits && totalFruits > 0) {
       mode = "clear";
       clearInputs();
+      window.RaccoonAudio.stopBgm();
       window.RaccoonAudio.playClear();
       spawnBurst(W / 2, H / 2 - 40, ["#ffd43b", "#ff6b6b", "#69db7c", "#74c0fc", "#da77f2"], 32);
 
@@ -836,6 +864,7 @@
     startOverlay.classList.add("hidden");
     clearOverlay.classList.add("hidden");
     mode = "playing";
+    window.RaccoonAudio.startBgm();
   });
 
   restartBtn.addEventListener("click", () => {
@@ -845,6 +874,7 @@
     clearOverlay.classList.add("hidden");
     startOverlay.classList.add("hidden");
     mode = "playing";
+    window.RaccoonAudio.startBgm();
   });
 
   replayStageBtn.addEventListener("click", () => {
@@ -853,6 +883,7 @@
     loadStage(stageIdx);
     clearOverlay.classList.add("hidden");
     mode = "playing";
+    window.RaccoonAudio.startBgm();
   });
 
   nextStageBtn.addEventListener("click", () => {
@@ -867,6 +898,7 @@
     loadStage(stageIdx);
     clearOverlay.classList.add("hidden");
     mode = "playing";
+    window.RaccoonAudio.startBgm();
   });
 
   soundBtn.addEventListener("click", () => {
