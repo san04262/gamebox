@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>태영이의 무지개 슬라임 계단 쌓기!</title>
+  <link rel="stylesheet" href="style.css?v=13" />
+</head>
+<body>
+  <div id="app">
+    <!-- 태영이 전용 타이틀 배너 -->
+    <div class="title-banner">🌈 태영이의 무지개 슬라임 계단 쌓기! ✨</div>
+
+    <!-- 상단 바: 빈 공간 없이 1줄 꽉 채움 (스테이지 선택 / 높이·개수 / 캐릭터 / 옵션) -->
+    <header class="top-bar">
+      <button class="stage-map-btn" id="openStageMapBtn" title="스테이지 선택 맵 열기">
+        <span class="world-icon" id="stageWorldEmoji">🌿</span>
+        <span class="stage-name" id="stageLabelText">STAGE 1</span>
+        <span class="map-caret">🗺️</span>
+      </button>
+
+      <div class="status-badges">
+        <div class="counter-badge" id="counterBadge" title="현재 최고 높이 / 목표 높이">
+          <span class="badge-icon">🏁</span>
+          <span id="currentHeight">0</span>
+          <span class="slash">/</span>
+          <span id="targetHeight">3</span>
+          <span class="unit">층</span>
+          <span class="slime-used-inline" title="사용한 슬라임 개수">
+            · 🟢<span id="usedSlimeCount">0</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="../index.html" class="icon-btn" title="게임박스 목록으로 돌아가기" aria-label="게임박스 목록으로" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">🏠</a>
+        <button class="icon-btn char-picker-btn" id="openCharModalBtn" title="캐릭터 바꾸기">
+          <span id="selectedCharEmoji">🐶</span>
+          <span class="mini-label">친구들</span>
+        </button>
+        <button class="icon-btn options-btn" id="openOptionsBtn" title="옵션 설정">⚙️</button>
+      </div>
+    </header>
+
+    <!-- 중앙 게임 화면 -->
+    <main class="canvas-wrap" id="canvasWrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- 상단 안내 배너 -->
+      <div class="hint-pill" id="hintPill">
+        🎨 원하는 곳에 슬라임을 여러 개 쌓고 [🚀 출발!]을 눌러보세요!
+      </div>
+
+      <!-- 좌측 플로팅 도구 버튼 (되돌리기 / 새로고침) -->
+      <div class="canvas-side-tools">
+        <button class="side-tool-btn" id="undoBtn" title="방금 놓은 슬라임 취소">
+          <span class="side-tool-icon">↩️</span>
+          <span class="side-tool-text">취소</span>
+        </button>
+        <button class="side-tool-btn" id="resetBtn" title="처음부터 다시 쌓기">
+          <span class="side-tool-icon">🔄</span>
+          <span class="side-tool-text">다시</span>
+        </button>
+      </div>
+
+      <!-- 균형 경고 표시 -->
+      <div class="tilt-warning hidden" id="tiltWarning">
+        💦 어어~ 끝이 허공으로 너무 많이 나갔어요!
+      </div>
+    </main>
+
+    <!-- 하단 조작 패널 -->
+    <footer class="bottom-panel" id="bottomPanel">
+      <!-- 무지개 7색 팔레트 -->
+      <div class="rainbow-palette" id="rainbowPalette"></div>
+
+      <!-- 슬라임 확정(놓기) + 캐릭터 출발 버튼 -->
+      <div class="action-row">
+        <div class="confirm-controls">
+          <button class="confirm-btn" id="confirmBtn">
+            <span class="confirm-icon">✔</span>
+            <span class="confirm-text">슬라임 놓기</span>
+          </button>
+          <button class="go-btn" id="goClimbBtn">
+            <span class="confirm-icon">🚀</span>
+            <span class="confirm-text" id="goClimbText">출발!</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 캐주얼 50 스테이지 월드 맵 모달 -->
+    <div class="modal-backdrop hidden" id="stageMapModal">
+      <div class="modal-card map-modal-card">
+        <div class="map-modal-header">
+          <h2 class="modal-title">🗺️ 모험 월드 선택</h2>
+          <button class="close-x-btn" id="closeStageMapBtn" title="닫기">✖</button>
+        </div>
+
+        <button class="free-play-banner" id="selectFreePlayBtn">
+          <span class="fp-emoji">🌈</span>
+          <div class="fp-texts">
+            <strong>자유 놀이터 모드</strong>
+            <span>우주까지 마음껏 쌓아보세요!</span>
+          </div>
+          <span class="fp-go">▶</span>
+        </button>
+
+        <div class="worlds-scroll" id="worldsContainer"></div>
+      </div>
+    </div>
+
+    <!-- 캐릭터 선택 모달 (동물들 & 로봇들) -->
+    <div class="modal-backdrop hidden" id="charModal">
+      <div class="modal-card">
+        <h2 class="modal-title">🐾 올라갈 친구를 골라요! 🤖</h2>
+        <div class="char-grid" id="charGrid"></div>
+        <button class="modal-primary-btn" id="closeCharModalBtn">고르기 완료!</button>
+      </div>
+    </div>
+
+    <!-- 옵션 설정 모달 -->
+    <div class="modal-backdrop hidden" id="optionsModal">
+      <div class="modal-card options-modal-card">
+        <div class="map-modal-header">
+          <h2 class="modal-title">⚙️ 옵션 설정</h2>
+          <button class="close-x-btn" id="closeOptionsBtn" title="닫기">✖</button>
+        </div>
+
+        <div class="options-list">
+          <div class="option-row">
+            <div class="option-info">
+              <span class="option-title">🔊 게임 소리</span>
+              <span class="option-sub">캐릭터 목소리 · 효과음</span>
+            </div>
+            <button class="option-toggle-btn" id="soundBtn" title="소리 켜기/끄기">🔊 켜짐</button>
+          </div>
+
+          <div class="option-row option-volume-row">
+            <div class="option-volume-head">
+              <span class="option-title">🎚️ 사운드 크기</span>
+              <span class="volume-value-pill" id="volumeValueText">75%</span>
+            </div>
+            <div class="volume-slider-wrap">
+              <span class="vol-icon">🔈</span>
+              <input
+                type="range"
+                id="volumeSlider"
+                class="volume-slider"
+                min="0"
+                max="100"
+                step="5"
+                value="75"
+                aria-label="사운드 크기"
+              />
+              <span class="vol-icon">🔊</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 클리어 / 실패 결과 모달 -->
+    <div class="modal-backdrop hidden" id="resultModal">
+      <div class="modal-card result-card">
+        <div class="result-emoji" id="resultEmoji">👑</div>
+        <h2 class="modal-title" id="resultTitle">우와! 스테이지 클리어!!</h2>
+        <p class="result-desc" id="resultDesc">목표 높이까지 무사히 올라갔어요!</p>
+        <div class="unlock-box hidden" id="unlockBox">
+          <span class="unlock-badge">🎁 새 친구 등장!</span>
+          <div class="unlock-char" id="unlockCharInfo">🦖 쿵쿵 아기공룡</div>
+        </div>
+        <div class="result-buttons">
+          <button class="modal-secondary-btn hidden" id="fixRetryBtn">🔧 이어서 더 쌓기</button>
+          <button class="modal-secondary-btn" id="restartStageBtn">🔄 처음부터</button>
+          <button class="modal-primary-btn hidden" id="nextStageBtn">▶ 다음 스테이지!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="audio.js?v=13"></script>
+  <script defer src="characters.js?v=13"></script>
+  <script defer src="stages.js?v=13"></script>
+  <script defer src="game.js?v=13"></script>
+</body>
+</html>

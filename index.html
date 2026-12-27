@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff5e6" />
+  <title>태영이의 게임박스 🎮</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 배경 장식 -->
+  <div class="bg-decor" aria-hidden="true">
+    <span class="float-shape s1">⭐</span>
+    <span class="float-shape s2">🌈</span>
+    <span class="float-shape s3">✨</span>
+    <span class="float-shape s4">🎈</span>
+    <span class="float-shape s5">💫</span>
+  </div>
+
+  <div class="page">
+    <header class="hero">
+      <div class="hero-badge">TAEYOUNG'S ARCADE</div>
+      <h1 class="hero-title">
+        <span class="title-emoji" aria-hidden="true">🎮</span>
+        태영이의 게임박스
+      </h1>
+      <p class="hero-sub">하고 싶은 게임을 골라 눌러보세요!</p>
+    </header>
+
+    <main class="game-grid" aria-label="게임 목록">
+      <!-- 슬라임 계단 -->
+      <a class="game-card card-slime" href="./%EC%8A%AC%EB%9D%BC%EC%9E%84%EA%B3%84%EB%8B%A8/index.html">
+        <div class="card-art art-slime" aria-hidden="true">
+          <svg viewBox="0 0 240 132" class="art-svg">
+            <!-- 구름 -->
+            <ellipse cx="42" cy="34" rx="22" ry="12" fill="rgba(255,255,255,0.85)" />
+            <ellipse cx="58" cy="30" rx="16" ry="11" fill="rgba(255,255,255,0.9)" />
+            <ellipse cx="195" cy="28" rx="20" ry="10" fill="rgba(255,255,255,0.8)" />
+            <!-- 바닥 -->
+            <rect x="0" y="112" width="240" height="20" fill="#7dd87d" rx="4" />
+            <!-- 무지개 슬라임 계단 -->
+            <rect x="34" y="88" width="54" height="24" rx="10" fill="#ff6b6b" stroke="#fff" stroke-width="2.5" />
+            <rect x="76" y="72" width="54" height="24" rx="10" fill="#ffd93d" stroke="#fff" stroke-width="2.5" />
+            <rect x="118" y="56" width="54" height="24" rx="10" fill="#6bcb77" stroke="#fff" stroke-width="2.5" />
+            <rect x="158" y="40" width="54" height="24" rx="10" fill="#4d96ff" stroke="#fff" stroke-width="2.5" />
+            <!-- 슬라임 반짝이 눈 -->
+            <circle cx="52" cy="100" r="2.6" fill="#2d2a32" />
+            <circle cx="70" cy="100" r="2.6" fill="#2d2a32" />
+            <circle cx="94" cy="84" r="2.6" fill="#2d2a32" />
+            <circle cx="112" cy="84" r="2.6" fill="#2d2a32" />
+            <circle cx="136" cy="68" r="2.6" fill="#2d2a32" />
+            <circle cx="154" cy="68" r="2.6" fill="#2d2a32" />
+            <circle cx="176" cy="52" r="2.6" fill="#2d2a32" />
+            <circle cx="194" cy="52" r="2.6" fill="#2d2a32" />
+            <!-- 깃발 -->
+            <line x1="198" y1="14" x2="198" y2="40" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+            <polygon points="198,14 220,21 198,28" fill="#ff5d8f" />
+          </svg>
+        </div>
+
+        <div class="card-body">
+          <div class="tag-row">
+            <span class="tag">#쌓기퍼즐</span>
+            <span class="tag">#동물친구</span>
+            <span class="tag">#50스테이지</span>
+          </div>
+          <h2 class="card-title">무지개 슬라임 계단 쌓기</h2>
+          <p class="card-desc">알록달록 슬라임을 차곡차곡 쌓아서 친구들이 꼭대기까지 올라가게 도와줘요!</p>
+          <span class="play-btn btn-slime">게임하기 ▶</span>
+        </div>
+      </a>
+
+      <!-- 테트리스 -->
+      <a class="game-card card-tetris" href="./%ED%85%8C%ED%8A%B8%EB%A6%AC%EC%8A%A4/index.html">
+        <div class="card-art art-tetris" aria-hidden="true">
+          <svg viewBox="0 0 240 132" class="art-svg">
+            <!-- 그리드 느낌 -->
+            <g stroke="rgba(120,220,255,0.12)" stroke-width="1">
+              <line x1="60" y1="0" x2="60" y2="132" />
+              <line x1="90" y1="0" x2="90" y2="132" />
+              <line x1="120" y1="0" x2="120" y2="132" />
+              <line x1="150" y1="0" x2="150" y2="132" />
+              <line x1="180" y1="0" x2="180" y2="132" />
+              <line x1="0" y1="36" x2="240" y2="36" />
+              <line x1="0" y1="66" x2="240" y2="66" />
+              <line x1="0" y1="96" x2="240" y2="96" />
+            </g>
+            <!-- I 블록 (시안) -->
+            <g fill="#00e5ff" stroke="#b8faff" stroke-width="1.5">
+              <rect x="34" y="96" width="26" height="26" rx="4" />
+              <rect x="62" y="96" width="26" height="26" rx="4" />
+              <rect x="90" y="96" width="26" height="26" rx="4" />
+              <rect x="118" y="96" width="26" height="26" rx="4" />
+            </g>
+            <!-- O 블록 (옐로우) -->
+            <g fill="#ffe600" stroke="#fff7b0" stroke-width="1.5">
+              <rect x="150" y="68" width="26" height="26" rx="4" />
+              <rect x="178" y="68" width="26" height="26" rx="4" />
+              <rect x="150" y="96" width="26" height="26" rx="4" />
+              <rect x="178" y="96" width="26" height="26" rx="4" />
+            </g>
+            <!-- T 블록 (퍼플) 내려오는 중 -->
+            <g fill="#d55cff" stroke="#f2c4ff" stroke-width="1.5">
+              <rect x="90" y="18" width="26" height="26" rx="4" />
+              <rect x="62" y="46" width="26" height="26" rx="4" />
+              <rect x="90" y="46" width="26" height="26" rx="4" />
+              <rect x="118" y="46" width="26" height="26" rx="4" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="card-body">
+          <div class="tag-row">
+            <span class="tag">#네온아케이드</span>
+            <span class="tag">#콤보도전</span>
+            <span class="tag">#이지모드</span>
+          </div>
+          <h2 class="card-title">네온 무한 테트리스</h2>
+          <p class="card-desc">반짝반짝 네온 블록을 딱 맞게 끼워 줄을 지우고 최고 점수에 도전해 보세요!</p>
+          <span class="play-btn btn-tetris">게임하기 ▶</span>
+        </div>
+      </a>
+    </main>
+
+    <footer class="footer">
+      <p>✨ 앞으로 새로운 게임도 계속 추가돼요! ✨</p>
+    </footer>
+  </div>
+</body>
+</html>

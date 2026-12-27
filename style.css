@@ -1,0 +1,286 @@
+:root {
+  --bg-top: #fff6e5;
+  --bg-mid: #e8f5ff;
+  --bg-bottom: #f3e8ff;
+  --ink: #2b2440;
+  --ink-soft: #625a7a;
+  --card-radius: 26px;
+  --shadow-lg: 0 18px 40px rgba(43, 36, 64, 0.14);
+  --shadow-hover: 0 24px 48px rgba(43, 36, 64, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+  color: var(--ink);
+  background: linear-gradient(155deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bottom) 100%);
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* 배경 부유 아이콘 */
+.bg-decor {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.float-shape {
+  position: absolute;
+  font-size: clamp(26px, 4vw, 44px);
+  opacity: 0.36;
+  animation: bob 6s ease-in-out infinite;
+}
+
+.s1 { top: 8%; left: 6%; animation-delay: 0s; }
+.s2 { top: 14%; right: 8%; animation-delay: 1.2s; }
+.s3 { top: 58%; left: 4%; animation-delay: 2.1s; }
+.s4 { bottom: 12%; right: 6%; animation-delay: 0.7s; }
+.s5 { bottom: 18%; left: 14%; animation-delay: 3s; }
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(8deg); }
+}
+
+/* 전체 레이아웃 */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 56px) 20px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(26px, 4vw, 40px);
+}
+
+/* 헤더 */
+.hero {
+  text-align: center;
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #6b4ce6;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid rgba(107, 76, 230, 0.18);
+  box-shadow: 0 6px 18px rgba(107, 76, 230, 0.12);
+  margin-bottom: 12px;
+}
+
+.hero-title {
+  font-family: "Jua", "Noto Sans KR", sans-serif;
+  font-size: clamp(34px, 7vw, 56px);
+  font-weight: 400;
+  line-height: 1.15;
+  color: #2b2440;
+  text-shadow: 0 4px 0 rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.title-emoji {
+  display: inline-block;
+  animation: wiggle 2.6s ease-in-out infinite;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-10deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(0deg); }
+}
+
+.hero-sub {
+  margin-top: 10px;
+  font-size: clamp(15px, 2.5vw, 19px);
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+/* 카드 그리드 */
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  background: #ffffff;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.game-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: var(--shadow-hover);
+}
+
+.game-card:active {
+  transform: translateY(-2px) scale(0.99);
+}
+
+.game-card:focus-visible {
+  outline: 4px solid #7c5cff;
+  outline-offset: 4px;
+}
+
+.card-art {
+  width: 100%;
+  aspect-ratio: 240 / 132;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.art-slime {
+  background: linear-gradient(180deg, #87e0ff 0%, #c8f1ff 68%, #d7f8d7 100%);
+}
+
+.art-tetris {
+  background: radial-gradient(circle at 50% 35%, #231942 0%, #0b0d24 100%);
+}
+
+.art-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px 22px;
+  gap: 10px;
+}
+
+.card-tetris {
+  background: linear-gradient(180deg, #161834 0%, #0f1128 100%);
+  color: #f4f6ff;
+  border-color: rgba(114, 214, 255, 0.28);
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff3d6;
+  color: #b45309;
+}
+
+.card-tetris .tag {
+  background: rgba(0, 229, 255, 0.14);
+  color: #7eeeff;
+}
+
+.card-title {
+  font-family: "Jua", "Noto Sans KR", sans-serif;
+  font-size: clamp(23px, 3.2vw, 28px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.card-desc {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.card-tetris .card-desc {
+  color: rgba(235, 240, 255, 0.78);
+}
+
+.play-btn {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 16px;
+  font-family: "Jua", "Noto Sans KR", sans-serif;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.game-card:hover .play-btn {
+  filter: brightness(1.06);
+}
+
+.btn-slime {
+  background: linear-gradient(135deg, #ff7b54 0%, #ffb26b 100%);
+  box-shadow: 0 6px 0 #d95d39, 0 10px 20px rgba(255, 123, 84, 0.3);
+}
+
+.btn-tetris {
+  background: linear-gradient(135deg, #00b8ff 0%, #8a4dff 100%);
+  box-shadow: 0 6px 0 #5628b8, 0 10px 22px rgba(138, 77, 255, 0.35);
+}
+
+/* 푸터 */
+.footer {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+/* 모바일 반응형 */
+@media (max-width: 680px) {
+  .page {
+    justify-content: flex-start;
+    padding-top: 28px;
+  }
+
+  .game-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .card-body {
+    padding: 16px 18px 20px;
+  }
+}
