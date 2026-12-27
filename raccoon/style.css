@@ -130,6 +130,63 @@ body {
   font-size: 14px;
 }
 
+/* 볼륨 조절 팝오버 */
+.vol-popover {
+  position: absolute;
+  top: 46px;
+  right: 8px;
+  z-index: 20;
+  width: 210px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #f8fafc;
+}
+
+.vol-popover.hidden {
+  display: none;
+}
+
+.vol-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "Jua", "Noto Sans KR", sans-serif;
+  font-size: 16px;
+}
+
+.vol-head strong {
+  color: #fde047;
+}
+
+.vol-slider {
+  width: 100%;
+  accent-color: #38bdf8;
+  cursor: pointer;
+  height: 22px;
+}
+
+.vol-mute-btn {
+  border: none;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-family: "Jua", "Noto Sans KR", sans-serif;
+  font-size: 15px;
+  color: #ffffff;
+  background: #22c55e;
+  cursor: pointer;
+}
+
+.vol-mute-btn.muted {
+  background: #64748b;
+}
+
 /* 중앙 게임 화면 */
 .stage-wrap {
   flex: 1;

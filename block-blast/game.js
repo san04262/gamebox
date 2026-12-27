@@ -7,6 +7,10 @@
   const bestEl = document.getElementById("bestEl");
   const easyBtn = document.getElementById("easyBtn");
   const soundBtn = document.getElementById("soundBtn");
+  const volPopover = document.getElementById("volPopover");
+  const volSlider = document.getElementById("volSlider");
+  const volPercent = document.getElementById("volPercent");
+  const muteToggleBtn = document.getElementById("muteToggleBtn");
   const restartBtn = document.getElementById("restartBtn");
   const gameOverOverlay = document.getElementById("gameOverOverlay");
   const finalScoreEl = document.getElementById("finalScore");
@@ -789,10 +793,39 @@
     updateEasyUI();
   });
 
-  soundBtn.addEventListener("click", () => {
-    const on = window.BlastAudio.toggle();
-    soundBtn.textContent = on ? "🔊" : "🔇";
+  function syncVolumeUI() {
+    const on = window.BlastAudio.isEnabled();
+    const pct = Math.round(window.BlastAudio.getVolume() * 100);
+    volSlider.value = String(pct);
+    volPercent.textContent = on ? `${pct}%` : "음소거";
+    soundBtn.textContent = on && pct > 0 ? "🔊" : "🔇";
+    muteToggleBtn.textContent = on && pct > 0 ? "🔊 소리 켜짐" : "🔇 음소거";
+    muteToggleBtn.classList.toggle("muted", !on || pct === 0);
+  }
+
+  soundBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    window.BlastAudio.unlock();
+    syncVolumeUI();
+    volPopover.classList.toggle("hidden");
   });
+
+  volSlider.addEventListener("input", () => {
+    window.BlastAudio.unlock();
+    const v = Number(volSlider.value) / 100;
+    window.BlastAudio.setVolume(v);
+    syncVolumeUI();
+    if (v > 0) window.BlastAudio.playTest();
+  });
+
+  muteToggleBtn.addEventListener("click", () => {
+    window.BlastAudio.toggle();
+    syncVolumeUI();
+  });
+
+  volPopover.addEventListener("click", (e) => e.stopPropagation());
+  document.addEventListener("click", () => volPopover.classList.add("hidden"));
+  syncVolumeUI();
 
   restartBtn.addEventListener("click", () => {
     window.BlastAudio.unlock();

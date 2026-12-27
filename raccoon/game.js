@@ -28,6 +28,10 @@
   const fruitCountEl = document.getElementById("fruitCount");
   const scoreTextEl = document.getElementById("scoreText");
   const soundBtn = document.getElementById("soundBtn");
+  const volPopover = document.getElementById("volPopover");
+  const volSlider = document.getElementById("volSlider");
+  const volPercent = document.getElementById("volPercent");
+  const muteToggleBtn = document.getElementById("muteToggleBtn");
   const restartBtn = document.getElementById("restartBtn");
   const startOverlay = document.getElementById("startOverlay");
   const clearOverlay = document.getElementById("clearOverlay");
@@ -1128,10 +1132,39 @@
     window.RaccoonAudio.startBgm();
   });
 
-  soundBtn.addEventListener("click", () => {
-    const on = window.RaccoonAudio.toggle();
-    soundBtn.textContent = on ? "🔊" : "🔇";
+  function syncVolumeUI() {
+    const on = window.RaccoonAudio.isEnabled();
+    const pct = Math.round(window.RaccoonAudio.getVolume() * 100);
+    volSlider.value = String(pct);
+    volPercent.textContent = on ? `${pct}%` : "음소거";
+    soundBtn.textContent = on && pct > 0 ? "🔊" : "🔇";
+    muteToggleBtn.textContent = on && pct > 0 ? "🔊 소리 켜짐" : "🔇 음소거";
+    muteToggleBtn.classList.toggle("muted", !on || pct === 0);
+  }
+
+  soundBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    window.RaccoonAudio.unlock();
+    syncVolumeUI();
+    volPopover.classList.toggle("hidden");
   });
+
+  volSlider.addEventListener("input", () => {
+    window.RaccoonAudio.unlock();
+    const v = Number(volSlider.value) / 100;
+    window.RaccoonAudio.setVolume(v);
+    syncVolumeUI();
+    if (v > 0) window.RaccoonAudio.playTest();
+  });
+
+  muteToggleBtn.addEventListener("click", () => {
+    window.RaccoonAudio.toggle();
+    syncVolumeUI();
+  });
+
+  volPopover.addEventListener("click", (e) => e.stopPropagation());
+  document.addEventListener("click", () => volPopover.classList.add("hidden"));
+  syncVolumeUI();
 
   // 메인 루프
   let last = performance.now();

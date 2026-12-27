@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1" />
+  <link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body>
   <div class="app">
@@ -31,10 +31,20 @@
       </div>
 
       <div class="top-right">
-        <button class="icon-btn" id="soundBtn" type="button" title="소리 켜기/끄기" aria-label="소리 켜기/끄기">🔊</button>
+        <button class="icon-btn" id="soundBtn" type="button" title="소리 · 볼륨 조절" aria-label="소리 · 볼륨 조절">🔊</button>
         <button class="icon-btn" id="restartBtn" type="button" title="새 게임 시작" aria-label="새 게임 시작">🔄</button>
       </div>
     </header>
+
+    <!-- 볼륨 조절 팝오버 -->
+    <div class="vol-popover hidden" id="volPopover" role="dialog" aria-label="볼륨 조절">
+      <div class="vol-head">
+        <span>🔊 볼륨</span>
+        <strong id="volPercent">85%</strong>
+      </div>
+      <input type="range" id="volSlider" class="vol-slider" min="0" max="100" step="5" value="85" aria-label="사운드 크기" />
+      <button type="button" id="muteToggleBtn" class="vol-mute-btn">소리 켜짐</button>
+    </div>
 
     <!-- 중앙 8x8 보드 + 하단 3개 블록 트레이 (캔버스 하나로 매끄럽게 드래그&드롭!) -->
     <main class="play-area" id="playArea">
@@ -62,7 +72,7 @@
     </main>
   </div>
 
-  <script src="audio.js?v=1"></script>
-  <script src="game.js?v=1"></script>
+  <script src="audio.js?v=2"></script>
+  <script src="game.js?v=2"></script>
 </body>
 </html>
