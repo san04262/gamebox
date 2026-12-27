@@ -6,11 +6,13 @@
   const scoreEl = document.getElementById("scoreEl");
   const bestEl = document.getElementById("bestEl");
   const easyBtn = document.getElementById("easyBtn");
-  const soundBtn = document.getElementById("soundBtn");
-  const volPopover = document.getElementById("volPopover");
+  const openOptionsBtn = document.getElementById("openOptionsBtn");
+  const optionsModal = document.getElementById("optionsModal");
+  const closeOptionsBtn = document.getElementById("closeOptionsBtn");
+  const soundToggleBtn = document.getElementById("soundToggleBtn");
+  const bgmToggleBtn = document.getElementById("bgmToggleBtn");
   const volSlider = document.getElementById("volSlider");
   const volPercent = document.getElementById("volPercent");
-  const muteToggleBtn = document.getElementById("muteToggleBtn");
   const restartBtn = document.getElementById("restartBtn");
   const gameOverOverlay = document.getElementById("gameOverOverlay");
   const finalScoreEl = document.getElementById("finalScore");
@@ -795,19 +797,28 @@
 
   function syncVolumeUI() {
     const on = window.BlastAudio.isEnabled();
+    const bgmOn = window.BlastAudio.isBgmEnabled();
     const pct = Math.round(window.BlastAudio.getVolume() * 100);
     volSlider.value = String(pct);
-    volPercent.textContent = on ? `${pct}%` : "음소거";
-    soundBtn.textContent = on && pct > 0 ? "🔊" : "🔇";
-    muteToggleBtn.textContent = on && pct > 0 ? "🔊 소리 켜짐" : "🔇 음소거";
-    muteToggleBtn.classList.toggle("muted", !on || pct === 0);
+    volPercent.textContent = `${pct}%`;
+    soundToggleBtn.textContent = on && pct > 0 ? "🔊 켜짐" : "🔇 꺼짐";
+    soundToggleBtn.classList.toggle("off", !on || pct === 0);
+    bgmToggleBtn.textContent = bgmOn ? "🎵 켜짐" : "🔇 꺼짐";
+    bgmToggleBtn.classList.toggle("off", !bgmOn);
   }
 
-  soundBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
+  openOptionsBtn.addEventListener("click", () => {
     window.BlastAudio.unlock();
     syncVolumeUI();
-    volPopover.classList.toggle("hidden");
+    optionsModal.classList.remove("hidden");
+  });
+
+  closeOptionsBtn.addEventListener("click", () => {
+    optionsModal.classList.add("hidden");
+  });
+
+  optionsModal.addEventListener("click", (e) => {
+    if (e.target === optionsModal) optionsModal.classList.add("hidden");
   });
 
   volSlider.addEventListener("input", () => {
@@ -818,13 +829,17 @@
     if (v > 0) window.BlastAudio.playTest();
   });
 
-  muteToggleBtn.addEventListener("click", () => {
+  soundToggleBtn.addEventListener("click", () => {
     window.BlastAudio.toggle();
     syncVolumeUI();
   });
 
-  volPopover.addEventListener("click", (e) => e.stopPropagation());
-  document.addEventListener("click", () => volPopover.classList.add("hidden"));
+  bgmToggleBtn.addEventListener("click", () => {
+    window.BlastAudio.unlock();
+    window.BlastAudio.toggleBgm();
+    syncVolumeUI();
+  });
+
   syncVolumeUI();
 
   restartBtn.addEventListener("click", () => {

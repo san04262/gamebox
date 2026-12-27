@@ -1,10 +1,51 @@
-// Web Audio API 기반 시원한 "팡!" 팝 사운드 & 마스터 볼륨 조절 (더 크고 묵직한 기본 볼륨!)
+// Web Audio API 기반 시원한 "팡!" 팝 사운드 + 경쾌한 마림바풍 퍼즐 BGM + 마스터 볼륨 조절
 (function () {
   const VOL_KEY = "block_blast_volume_v1";
   let ctx = null;
   let masterGain = null;
   let enabled = true;
+  let bgmEnabled = true;
   let volume = 0.85;
+
+  // BGM 스케줄러 상태 (포근하고 경쾌한 퍼즐 마림바 아르페지오 112 BPM)
+  let bgmTimer = null;
+  let bgmStarted = false;
+  let bgmStep = 0;
+  const BPM = 112;
+  const EIGHTH_SEC = 60 / BPM / 2;
+
+  const NOTE = {
+    _: 0,
+    C3: 130.81, F3: 174.61, G3: 196.00, A3: 220.00,
+    C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00,
+    C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99,
+  };
+
+  // 밝고 기분 좋은 4코드(C - Am - F - G) 루프
+  const MELODY = [
+    // C
+    "E4", "G4", "C5", "G4", "E4", "_", "G4", "E4",
+    // Am
+    "E4", "A4", "C5", "A4", "E4", "_", "A4", "G4",
+    // F
+    "F4", "A4", "C5", "A4", "F4", "_", "C5", "A4",
+    // G
+    "G4", "B4", "D5", "B4", "G4", "D5", "C5", "G4",
+  ].map((n) => (n === "B4" ? "A4" : n));
+
+  const MELODY_CLEAN = [
+    "E4", "G4", "C5", "G4", "E4", "_", "G4", "E4",
+    "E4", "A4", "C5", "A4", "E4", "_", "A4", "G4",
+    "F4", "A4", "C5", "A4", "F4", "_", "C5", "A4",
+    "G4", "A4", "D5", "A4", "G4", "D5", "C5", "G4",
+  ];
+
+  const BASS = [
+    "C3", "_", "_", "_", "G3", "_", "_", "_",
+    "A3", "_", "_", "_", "E4", "_", "_", "_",
+    "F3", "_", "_", "_", "C4", "_", "_", "_",
+    "G3", "_", "_", "_", "D4", "_", "G3", "_",
+  ];
 
   try {
     const saved = parseFloat(localStorage.getItem(VOL_KEY));
@@ -15,7 +56,6 @@
 
   function applyMasterGain() {
     if (!masterGain || !ctx) return;
-    // 전체 출력을 2.4배 부스트한 뒤 컴프레서로 깔끔하고 빵빵하게 유지
     const target = enabled ? volume * 2.4 : 0;
     masterGain.gain.setTargetAtTime(target, ctx.currentTime, 0.015);
   }
@@ -63,7 +103,6 @@
     osc.stop(now + duration + 0.02);
   }
 
-  // 시원한 "팡!" 노이즈 버스트
   function noisePop(duration = 0.12, gainVal = 0.34, cutoff = 1800, delay = 0) {
     if (!enabled || volume <= 0) return;
     const c = ensureCtx();
@@ -95,12 +134,62 @@
     src.stop(now + duration + 0.02);
   }
 
+  function bgmTick() {
+    if (!enabled || !bgmEnabled || !bgmStarted || volume <= 0) return;
+    const c = ensureCtx();
+    if (!c || c.state !== "running") return;
+
+    const i = bgmStep % MELODY_CLEAN.length;
+    const mName = MELODY_CLEAN[i];
+    const bName = BASS[i];
+
+    if (mName !== "_" && NOTE[mName]) {
+      // 부드럽고 맑은 마림바풍 멜로디
+      tone(NOTE[mName], NOTE[mName], EIGHTH_SEC * 0.85, "sine", 0.068);
+      tone(NOTE[mName] * 2, NOTE[mName] * 2, EIGHTH_SEC * 0.4, "triangle", 0.018);
+    }
+    if (bName !== "_" && NOTE[bName]) {
+      tone(NOTE[bName], NOTE[bName], EIGHTH_SEC * 2.2, "triangle", 0.075);
+    }
+
+    bgmStep = (bgmStep + 1) % MELODY_CLEAN.length;
+  }
+
+  function startBgmLoop() {
+    if (bgmTimer) return;
+    bgmTimer = window.setInterval(bgmTick, Math.round(EIGHTH_SEC * 1000));
+  }
+
+  function stopBgmLoop() {
+    if (bgmTimer) {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+  }
+
   window.BlastAudio = {
     unlock() {
       ensureCtx();
+      if (!bgmStarted) {
+        bgmStarted = true;
+      }
+      if (enabled && bgmEnabled && bgmStarted) {
+        startBgmLoop();
+      }
     },
     isEnabled() {
       return enabled;
+    },
+    isBgmEnabled() {
+      return bgmEnabled;
+    },
+    toggleBgm() {
+      bgmEnabled = !bgmEnabled;
+      if (bgmEnabled && enabled && bgmStarted) {
+        ensureCtx();
+        startBgmLoop();
+      }
+      return bgmEnabled;
     },
     getVolume() {
       return volume;
@@ -111,6 +200,7 @@
       try { localStorage.setItem(VOL_KEY, String(volume)); } catch (_) {}
       if (volume > 0 && !enabled) {
         enabled = true;
+        if (bgmEnabled && bgmStarted) startBgmLoop();
       }
       applyMasterGain();
       return volume;
@@ -118,7 +208,12 @@
     toggle() {
       enabled = !enabled;
       applyMasterGain();
-      if (enabled) ensureCtx();
+      if (enabled) {
+        ensureCtx();
+        if (bgmEnabled && bgmStarted) startBgmLoop();
+      } else {
+        stopBgmLoop();
+      }
       return enabled;
     },
     playTest() {
@@ -138,11 +233,9 @@
       const boost = Math.min(6, combo - 1);
       const base = 392 * Math.pow(1.09, boost);
 
-      // 1) 묵직하고 시원한 "팡!" 타격감
       tone(195 + lineCount * 22, 55, 0.17, "triangle", 0.42, 0);
       noisePop(0.13, Math.min(0.46, 0.3 + lineCount * 0.05), 2200, 0);
 
-      // 2) 경쾌한 아르페지오 스파클
       tone(base, base * 1.02, 0.12, "triangle", 0.22, 0.02);
       tone(base * 1.25, base * 1.26, 0.14, "sine", 0.22, 0.065);
       tone(base * 1.5, base * 1.52, 0.18, "sine", 0.24, 0.11);

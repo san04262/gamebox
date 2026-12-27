@@ -17,6 +17,7 @@
   } catch (_) {}
 
   // BGM 스케줄러 상태
+  let bgmEnabled = true;
   let bgmTimer = null;
   let bgmWantPlay = false;
   let bgmStep = 0;
@@ -104,7 +105,7 @@
   }
 
   function bgmTick() {
-    if (!enabled || !bgmWantPlay || volume <= 0) return;
+    if (!enabled || !bgmEnabled || !bgmWantPlay || volume <= 0) return;
     const c = ensureCtx();
     if (!c || c.state !== "running") return;
 
@@ -141,6 +142,17 @@
     },
     isEnabled() {
       return enabled;
+    },
+    isBgmEnabled() {
+      return bgmEnabled;
+    },
+    toggleBgm() {
+      bgmEnabled = !bgmEnabled;
+      if (bgmEnabled && enabled && bgmWantPlay) {
+        ensureCtx();
+        startBgmLoop();
+      }
+      return bgmEnabled;
     },
     getVolume() {
       return volume;
