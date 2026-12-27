@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a2248" />
+  <title>블럭 블라스트 ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+  <div class="app">
+    <!-- 상단 HUD (좁은 화면에서도 절대 잘리지 않도록 최적화) -->
+    <header class="top-bar">
+      <div class="top-left">
+        <a href="../index.html" class="icon-btn" title="게임박스 목록으로" aria-label="게임박스 목록으로">🏠</a>
+        <button class="mode-pill" id="easyBtn" type="button" title="이지 모드 (큰 블록 줄이기)">😊 일반</button>
+      </div>
+
+      <div class="score-group">
+        <div class="score-card">
+          <span class="score-label">SCORE</span>
+          <strong class="score-val" id="scoreEl">0</strong>
+        </div>
+        <div class="score-card best-card">
+          <span class="score-label">BEST</span>
+          <strong class="score-val" id="bestEl">0</strong>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <button class="icon-btn" id="soundBtn" type="button" title="소리 켜기/끄기" aria-label="소리 켜기/끄기">🔊</button>
+        <button class="icon-btn" id="restartBtn" type="button" title="새 게임 시작" aria-label="새 게임 시작">🔄</button>
+      </div>
+    </header>
+
+    <!-- 중앙 8x8 보드 + 하단 3개 블록 트레이 (캔버스 하나로 매끄럽게 드래그&드롭!) -->
+    <main class="play-area" id="playArea">
+      <canvas id="gameCanvas" aria-label="블럭 블라스트 게임 화면"></canvas>
+
+      <!-- 게임 오버 오버레이 -->
+      <div class="overlay hidden" id="gameOverOverlay">
+        <div class="overlay-card">
+          <div class="overlay-emoji" aria-hidden="true">🎉</div>
+          <h2 class="overlay-title">더 둘 곳이 없어요!</h2>
+          <div class="result-grid">
+            <div class="result-box">
+              <span>최종 점수</span>
+              <strong id="finalScore">0</strong>
+            </div>
+            <div class="result-box best-box">
+              <span>최고 점수</span>
+              <strong id="finalBest">0</strong>
+            </div>
+          </div>
+          <div class="new-record hidden" id="newRecordBadge">🏆 최고 기록 갱신!!</div>
+          <button class="primary-btn" id="retryBtn" type="button">다시하기 ▶</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="audio.js?v=1"></script>
+  <script src="game.js?v=1"></script>
+</body>
+</html>
