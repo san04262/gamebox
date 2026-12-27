@@ -10,15 +10,15 @@
   const LADDER_W = 36;
   const LADDER_GRAB = 24;
 
-  // 물리 상수 (살짝 누르면 가시에 딱 맞는 낮은 기본 점프, 쭉 누르면 긴 점프!)
+  // 물리 상수 (낮고 날렵한 오리지널 점프! 높이 절반으로 조정)
   const RUN_SPEED = 200;
-  const JUMP_SHORT_VX = 102;
-  const JUMP_LONG_VX = 216;
-  const JUMP_VEL_SHORT = -255;
-  const JUMP_HOLD_MAX = 0.28;
-  const JUMP_HOLD_GRAV_MULT = 0.42;
+  const JUMP_SHORT_VX = 135;
+  const JUMP_LONG_VX = 290;
+  const JUMP_VEL_SHORT = -245;
+  const JUMP_HOLD_MAX = 0.24;
+  const JUMP_HOLD_GRAV_MULT = 0.62;
   const CLIMB_SPEED = 155;
-  const GRAVITY = 1150;
+  const GRAVITY = 1500;
   const COYOTE_TIME = 0.12;
   const JUMP_BUFFER = 0.12;
 
@@ -781,7 +781,7 @@
 
   function drawSpikeCluster(cx, floorY, count) {
     const spikeW = 20;
-    const spikeH = 24;
+    const spikeH = 18;
     const totalW = count * spikeW;
     const startX = cx - totalW / 2;
 
