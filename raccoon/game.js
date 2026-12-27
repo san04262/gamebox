@@ -10,13 +10,13 @@
   const LADDER_W = 36;
   const LADDER_GRAB = 24;
 
-  // 물리 상수 (살짝 누르면 기본 점프, 쭉 누르면 긴 점프!)
+  // 물리 상수 (살짝 누르면 가시에 딱 맞는 낮은 기본 점프, 쭉 누르면 긴 점프!)
   const RUN_SPEED = 200;
-  const JUMP_SHORT_VX = 132;
-  const JUMP_LONG_VX = 212;
-  const JUMP_VEL_SHORT = -305;
-  const JUMP_HOLD_MAX = 0.24;
-  const JUMP_HOLD_GRAV_MULT = 0.44;
+  const JUMP_SHORT_VX = 102;
+  const JUMP_LONG_VX = 216;
+  const JUMP_VEL_SHORT = -255;
+  const JUMP_HOLD_MAX = 0.28;
+  const JUMP_HOLD_GRAV_MULT = 0.42;
   const CLIMB_SPEED = 155;
   const GRAVITY = 1150;
   const COYOTE_TIME = 0.12;
