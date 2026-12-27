@@ -1,0 +1,420 @@
+:root {
+  --bg-page: #182235;
+  --bg-deck: #24324a;
+  --panel-border: rgba(255, 255, 255, 0.14);
+  --btn-face: #f8fafc;
+  --btn-shadow: #94a3b8;
+  --btn-ink: #1e293b;
+  --jump-top: #ff8a3d;
+  --jump-bot: #ff5722;
+  --jump-shadow: #b8370f;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at top, #273754 0%, #141c2c 100%);
+  font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+  color: #f8fafc;
+}
+
+.app {
+  height: 100dvh;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 상단 HUD */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.top-left,
+.top-right,
+.hud-stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 20px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.93);
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.stage-pill,
+.stat-pill {
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Jua", "Noto Sans KR", sans-serif;
+  font-size: 19px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  white-space: nowrap;
+}
+
+.stage-pill {
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  border-color: rgba(255, 255, 255, 0.38);
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+
+.score-pill {
+  color: #fde047;
+}
+
+.stat-icon {
+  font-size: 18px;
+}
+
+/* 중앙 게임 화면 */
+.stage-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.canvas-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0f172a;
+  border: 3px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+}
+
+#gameCanvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* 오버레이 */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 10;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.overlay-card {
+  width: min(400px, 100%);
+  padding: 22px 20px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #fffdf5 0%, #fff3d6 100%);
+  color: #2b2440;
+  text-align: center;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+  border: 3px solid #ffffff;
+}
+
+.overlay-emoji {
+  font-size: 48px;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+
+.overlay-title {
+  font-family: "Jua", "Noto Sans KR", sans-serif;
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+.overlay-desc {
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: #5b5370;
+  margin-bottom: 14px;
+}
+
+.stage-select-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.stage-chip {
+  min-width: 44px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-family: "Jua", "Noto Sans KR", sans-serif;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.stage-chip.active {
+  background: #38bdf8;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+.clear-stats {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 2px solid #f59e0b;
+  font-family: "Jua", "Noto Sans KR", sans-serif;
+  font-size: 20px;
+  color: #b45309;
+  margin-bottom: 14px;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.primary-btn,
+.secondary-btn {
+  border: none;
+  border-radius: 16px;
+  padding: 12px 22px;
+  font-family: "Jua", "Noto Sans KR", sans-serif;
+  font-size: 21px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #fff;
+  box-shadow: 0 5px 0 #15803d;
+}
+
+.secondary-btn {
+  background: #e2e8f0;
+  color: #334155;
+  box-shadow: 0 5px 0 #94a3b8;
+}
+
+.primary-btn:active,
+.secondary-btn:active {
+  transform: translateY(3px);
+}
+
+/* 하단 별도 컨트롤 패널 — 아이가 쓰기 편한 크고 단순한 버튼 */
+.control-deck {
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #293852 0%, #1e2a3f 100%);
+  border: 2px solid var(--panel-border);
+  border-radius: 24px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 24px rgba(0, 0, 0, 0.35);
+  touch-action: none;
+}
+
+/* 십자 방향 패드 */
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 64px);
+  grid-template-rows: repeat(3, 56px);
+  gap: 6px;
+  align-items: stretch;
+  justify-items: stretch;
+}
+
+.dpad-up    { grid-column: 2; grid-row: 1; }
+.dpad-left  { grid-column: 1; grid-row: 2; }
+.dpad-center {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.dpad-right { grid-column: 3; grid-row: 2; }
+.dpad-down  { grid-column: 2; grid-row: 3; }
+
+.ctrl-btn {
+  border: none;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  color: var(--btn-ink);
+  font-family: "Jua", "Noto Sans KR", sans-serif;
+  font-size: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 6px 0 var(--btn-shadow), 0 8px 14px rgba(0, 0, 0, 0.28);
+  transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.08s ease;
+  touch-action: none;
+}
+
+.ctrl-btn.pressed,
+.ctrl-btn:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--btn-shadow), 0 2px 6px rgba(0, 0, 0, 0.25);
+  filter: brightness(0.95);
+}
+
+/* 우측 점프 버튼 */
+.jump-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jump-btn {
+  width: 126px;
+  height: 126px;
+  border-radius: 999px;
+  flex-direction: column;
+  gap: 2px;
+  background: linear-gradient(180deg, var(--jump-top) 0%, var(--jump-bot) 100%);
+  color: #ffffff;
+  border: 4px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 8px 0 var(--jump-shadow), 0 12px 24px rgba(255, 87, 34, 0.38);
+}
+
+.jump-btn.pressed,
+.jump-btn:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 var(--jump-shadow), 0 4px 10px rgba(255, 87, 34, 0.3);
+}
+
+.jump-icon {
+  font-size: 36px;
+  line-height: 1;
+}
+
+.jump-label {
+  font-size: 25px;
+  letter-spacing: 0.04em;
+}
+
+/* 작은 화면 대응 */
+@media (max-width: 460px) {
+  .control-deck {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .dpad {
+    grid-template-columns: repeat(3, 56px);
+    grid-template-rows: repeat(3, 50px);
+    gap: 5px;
+  }
+
+  .ctrl-btn {
+    font-size: 22px;
+    border-radius: 15px;
+  }
+
+  .jump-btn {
+    width: 108px;
+    height: 108px;
+  }
+
+  .jump-icon {
+    font-size: 30px;
+  }
+
+  .jump-label {
+    font-size: 22px;
+  }
+
+  .stage-pill,
+  .stat-pill {
+    font-size: 16px;
+    padding: 0 10px;
+    height: 38px;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+  }
+}
+
+/* 데스크톱 넓은 화면에서는 여백을 넉넉하게 */
+@media (min-width: 720px) {
+  .control-deck {
+    padding: 14px 44px;
+  }
+
+  .dpad {
+    grid-template-columns: repeat(3, 68px);
+    grid-template-rows: repeat(3, 54px);
+  }
+
+  .jump-btn {
+    width: 132px;
+    height: 132px;
+  }
+}

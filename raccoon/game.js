@@ -1,0 +1,890 @@
+(() => {
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const W = 720;
+  const H = 480;
+  const FLOOR_Y = window.RACCOON_FLOOR_Y; // [442, 356, 270, 184, 98]
+  const PLAT_H = 18;
+  const GROUND_H = 38;
+  const LADDER_W = 36;
+  const LADDER_GRAB = 24;
+
+  // 물리 상수 (아이 친화적 부드러운 조작감)
+  const RUN_SPEED = 205;
+  const CLIMB_SPEED = 155;
+  const GRAVITY = 1150;
+  const JUMP_VEL = -395;
+  const COYOTE_TIME = 0.12;
+  const JUMP_BUFFER = 0.12;
+
+  // UI 요소
+  const stageBadge = document.getElementById("stageBadge");
+  const fruitCountEl = document.getElementById("fruitCount");
+  const scoreTextEl = document.getElementById("scoreText");
+  const soundBtn = document.getElementById("soundBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const startOverlay = document.getElementById("startOverlay");
+  const clearOverlay = document.getElementById("clearOverlay");
+  const startBtn = document.getElementById("startBtn");
+  const nextStageBtn = document.getElementById("nextStageBtn");
+  const replayStageBtn = document.getElementById("replayStageBtn");
+  const clearTitle = document.getElementById("clearTitle");
+  const clearDesc = document.getElementById("clearDesc");
+  const clearScore = document.getElementById("clearScore");
+  const stageSelectRow = document.getElementById("stageSelectRow");
+
+  // 입력 상태
+  const input = { left: false, right: false, up: false, down: false, jump: false };
+  let jumpBufferTimer = 0;
+
+  // 게임 상태
+  let mode = "title"; // title | playing | clear
+  let stageIdx = 0;
+  let score = 0;
+  let totalFruits = 0;
+  let collectedFruits = 0;
+  let fruits = [];
+  let pots = [];
+  let particles = [];
+  let popups = [];
+  let stars = [];
+  let time = 0;
+
+  const player = {
+    x: 66,
+    y: FLOOR_Y[0],
+    w: 32,
+    h: 42,
+    vx: 0,
+    vy: 0,
+    facing: 1,
+    onGround: true,
+    onLadder: false,
+    ladderX: 0,
+    coyote: 0,
+    anim: 0,
+  };
+
+  // 배경 별 생성
+  for (let i = 0; i < 42; i++) {
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * (H - 80),
+      r: 1 + Math.random() * 2,
+      p: Math.random() * Math.PI * 2,
+    });
+  }
+
+  // 스테이지 선택 버튼 생성
+  function buildStageChips() {
+    stageSelectRow.innerHTML = "";
+    window.RACCOON_STAGES.forEach((st, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "stage-chip" + (i === stageIdx ? " active" : "");
+      btn.textContent = `${i + 1}단계`;
+      btn.title = st.name;
+      btn.addEventListener("click", () => {
+        window.RaccoonAudio.unlock();
+        stageIdx = i;
+        loadStage(stageIdx);
+        buildStageChips();
+      });
+      stageSelectRow.appendChild(btn);
+    });
+  }
+
+  function loadStage(idx) {
+    const st = window.RACCOON_STAGES[idx];
+    stageBadge.textContent = `STAGE ${idx + 1}`;
+    fruits = st.fruits.map((f) => ({
+      x: f.x,
+      y: FLOOR_Y[f.f] - 20,
+      emoji: f.t,
+      collected: false,
+      phase: Math.random() * Math.PI * 2,
+    }));
+    pots = (st.pots || []).map((p) => ({
+      x: p.x,
+      y: FLOOR_Y[p.f] - 18,
+      opened: false,
+      phase: Math.random() * Math.PI * 2,
+    }));
+    totalFruits = fruits.length;
+    collectedFruits = 0;
+    particles = [];
+    popups = [];
+
+    player.x = st.start.x;
+    player.y = FLOOR_Y[st.start.f];
+    player.vx = 0;
+    player.vy = 0;
+    player.facing = 1;
+    player.onGround = true;
+    player.onLadder = false;
+    player.coyote = COYOTE_TIME;
+    player.anim = 0;
+
+    updateHud();
+  }
+
+  function updateHud() {
+    fruitCountEl.textContent = `${collectedFruits}/${totalFruits}`;
+    scoreTextEl.textContent = score.toLocaleString();
+  }
+
+  function spawnBurst(x, y, colors, count = 14) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = 65 + Math.random() * 145;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 45,
+        life: 0.48 + Math.random() * 0.25,
+        maxLife: 0.72,
+        r: 3 + Math.random() * 4,
+        color: colors[i % colors.length],
+      });
+    }
+  }
+
+  function spawnPopup(x, y, text, color = "#ffe066") {
+    popups.push({ x, y, text, color, life: 0.85, maxLife: 0.85 });
+  }
+
+  function findLadderNear(px, py, modeDir) {
+    const st = window.RACCOON_STAGES[stageIdx];
+    let best = null;
+    let bestDist = LADDER_GRAB;
+
+    for (const l of st.ladders) {
+      const dx = Math.abs(px - l.x);
+      if (dx > bestDist) continue;
+      const bottomY = FLOOR_Y[l.from];
+      const topY = FLOOR_Y[l.to];
+
+      // 위/아래 방향에 따라 잡을 수 있는 구간 체크
+      if (modeDir === "up") {
+        if (py <= bottomY + 10 && py > topY + 2) {
+          bestDist = dx;
+          best = l;
+        }
+      } else if (modeDir === "down") {
+        if (py >= topY - 12 && py < bottomY - 2) {
+          bestDist = dx;
+          best = l;
+        }
+      }
+    }
+    return best;
+  }
+
+  function update(dt) {
+    time += dt;
+
+    // 파티클 / 팝업은 항상 업데이트
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 320 * dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const pop = popups[i];
+      pop.life -= dt;
+      pop.y -= 42 * dt;
+      if (pop.life <= 0) popups.splice(i, 1);
+    }
+
+    if (mode !== "playing") return;
+
+    const st = window.RACCOON_STAGES[stageIdx];
+
+    if (jumpBufferTimer > 0) jumpBufferTimer -= dt;
+
+    // 사다리 진입 체크
+    if (!player.onLadder) {
+      if (input.up) {
+        const l = findLadderNear(player.x, player.y, "up");
+        if (l) {
+          player.onLadder = true;
+          player.ladderX = l.x;
+          player.x = l.x;
+          player.vx = 0;
+          player.vy = 0;
+          player.onGround = false;
+        }
+      } else if (input.down) {
+        const l = findLadderNear(player.x, player.y, "down");
+        if (l) {
+          player.onLadder = true;
+          player.ladderX = l.x;
+          player.x = l.x;
+          player.vx = 0;
+          player.vy = 0;
+          player.onGround = false;
+        }
+      }
+    }
+
+    if (player.onLadder) {
+      // 점프로 사다리에서 뛰어내리기
+      if (jumpBufferTimer > 0) {
+        player.onLadder = false;
+        player.vy = JUMP_VEL * 0.92;
+        jumpBufferTimer = 0;
+        window.RaccoonAudio.playJump();
+      } else {
+        let dirY = 0;
+        if (input.up) dirY -= 1;
+        if (input.down) dirY += 1;
+
+        player.x += (player.ladderX - player.x) * Math.min(1, dt * 16);
+        player.y += dirY * CLIMB_SPEED * dt;
+
+        if (dirY !== 0) {
+          player.anim += dt * 10;
+          window.RaccoonAudio.playStep();
+        }
+
+        // 현재 잡은 사다리 범위 확인
+        const activeLadder = st.ladders.find(
+          (l) =>
+            Math.abs(l.x - player.ladderX) < 4 &&
+            player.y <= FLOOR_Y[l.from] + 10 &&
+            player.y >= FLOOR_Y[l.to] - 10
+        );
+
+        if (!activeLadder) {
+          player.onLadder = false;
+        } else {
+          const topY = FLOOR_Y[activeLadder.to];
+          const botY = FLOOR_Y[activeLadder.from];
+
+          // 꼭대기 도착 시 사다리 위층에 부드럽게 착지
+          if (player.y <= topY && input.up) {
+            player.y = topY;
+            player.onLadder = false;
+            player.onGround = true;
+            player.vy = 0;
+          }
+          // 바닥 도착 시 착지
+          else if (player.y >= botY && input.down) {
+            player.y = botY;
+            player.onLadder = false;
+            player.onGround = true;
+            player.vy = 0;
+          }
+          // 좌우로 크게 움직이면 중간에서도 탈출 (편안한 조작감)
+          else if (input.left || input.right) {
+            const onSomeFloor = isStandingOnFloor(st, player.x, player.y, 10);
+            if (onSomeFloor !== null) {
+              player.y = onSomeFloor;
+              player.onLadder = false;
+              player.onGround = true;
+              player.vy = 0;
+            } else {
+              // 공중에서도 옆으로 빠져나올 수 있게
+              player.onLadder = false;
+              player.vx = (input.right ? 1 : -1) * RUN_SPEED * 0.7;
+            }
+          }
+        }
+      }
+    } else {
+      // 좌우 이동
+      let moveX = 0;
+      if (input.left) moveX -= 1;
+      if (input.right) moveX += 1;
+      player.vx = moveX * RUN_SPEED;
+      if (moveX !== 0) {
+        player.facing = moveX;
+        if (player.onGround) player.anim += dt * 11;
+      }
+
+      // 코요테 타임
+      if (player.onGround) {
+        player.coyote = COYOTE_TIME;
+      } else if (player.coyote > 0) {
+        player.coyote -= dt;
+      }
+
+      // 점프
+      if (jumpBufferTimer > 0 && player.coyote > 0) {
+        player.vy = JUMP_VEL;
+        player.onGround = false;
+        player.coyote = 0;
+        jumpBufferTimer = 0;
+        window.RaccoonAudio.playJump();
+        spawnBurst(player.x, player.y, ["#ffffff", "#fde68a"], 6);
+      }
+
+      // 중력 및 위치 이동
+      const prevY = player.y;
+      player.vy = Math.min(player.vy + GRAVITY * dt, 780);
+      player.x += player.vx * dt;
+      player.y += player.vy * dt;
+
+      // 화면 좌우 경계
+      const halfW = player.w / 2;
+      if (player.x < halfW + 4) player.x = halfW + 4;
+      if (player.x > W - halfW - 4) player.x = W - halfW - 4;
+
+      // 아래 방향키 + 점프 없이 바닥 내려가기(통과) 대신 사다리 사용, 플랫폼 위에서 내려올 때만 착지 충돌
+      player.onGround = false;
+      if (player.vy >= 0) {
+        for (let f = FLOOR_Y.length - 1; f >= 0; f--) {
+          const fy = FLOOR_Y[f];
+          if (prevY <= fy + 6 && player.y >= fy) {
+            const segs = st.floors[f] || [];
+            const hit = segs.some(([x1, x2]) => player.x + 10 >= x1 && player.x - 10 <= x2);
+            if (hit) {
+              player.y = fy;
+              player.vy = 0;
+              player.onGround = true;
+              break;
+            }
+          }
+        }
+      }
+
+      // 혹시 화면 아래로 떨어지면 안전하게 0층으로 퐁!
+      if (player.y > H + 20) {
+        player.y = FLOOR_Y[0];
+        player.vy = -180;
+        window.RaccoonAudio.playBounce();
+      }
+    }
+
+    // 과일 수집
+    const px = player.x;
+    const py = player.y - player.h * 0.45;
+    for (const f of fruits) {
+      if (f.collected) continue;
+      if (Math.hypot(px - f.x, py - f.y) < 30) {
+        f.collected = true;
+        collectedFruits += 1;
+        score += 100;
+        updateHud();
+        window.RaccoonAudio.playFruit();
+        spawnBurst(f.x, f.y, ["#ffe066", "#ff6b6b", "#ffffff", "#69db7c"], 12);
+        spawnPopup(f.x, f.y - 12, "+100", "#fff3a1");
+      }
+    }
+
+    // 보너스 항아리 열기
+    for (const p of pots) {
+      if (p.opened) continue;
+      if (Math.hypot(px - p.x, py - p.y) < 30) {
+        p.opened = true;
+        score += 300;
+        updateHud();
+        window.RaccoonAudio.playPot();
+        spawnBurst(p.x, p.y, ["#ffd43b", "#ff922b", "#fff3bf", "#74c0fc"], 18);
+        spawnPopup(p.x, p.y - 16, "보너스 +300!", "#7ef9ff");
+      }
+    }
+
+    // 스테이지 클리어!
+    if (collectedFruits >= totalFruits && totalFruits > 0) {
+      mode = "clear";
+      clearInputs();
+      window.RaccoonAudio.playClear();
+      spawnBurst(W / 2, H / 2 - 40, ["#ffd43b", "#ff6b6b", "#69db7c", "#74c0fc", "#da77f2"], 32);
+
+      const isLast = stageIdx >= window.RACCOON_STAGES.length - 1;
+      clearTitle.textContent = isLast ? "모든 스테이지 클리어!" : `STAGE ${stageIdx + 1} 클리어!`;
+      clearDesc.textContent = isLast
+        ? "너구리가 모든 과일을 다 모았어요! 정말 최고예요! 🏆"
+        : `${st.name} 과일을 모두 모았어요!`;
+      clearScore.textContent = score.toLocaleString();
+      nextStageBtn.textContent = isLast ? "처음부터 다시 ▶" : "다음 스테이지 ▶";
+      clearOverlay.classList.remove("hidden");
+    }
+  }
+
+  function isStandingOnFloor(st, x, y, tol) {
+    for (let f = 0; f < FLOOR_Y.length; f++) {
+      const fy = FLOOR_Y[f];
+      if (Math.abs(y - fy) <= tol) {
+        const segs = st.floors[f] || [];
+        if (segs.some(([x1, x2]) => x + 8 >= x1 && x - 8 <= x2)) {
+          return fy;
+        }
+      }
+    }
+    return null;
+  }
+
+  // 그리기
+  function draw() {
+    const st = window.RACCOON_STAGES[stageIdx];
+    const th = st.theme;
+
+    // 1. 하늘 그라데이션
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, th.skyTop);
+    sky.addColorStop(1, th.skyBottom);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. 반짝이는 별 / 구름
+    if (th.stars) {
+      for (const s of stars) {
+        const alpha = 0.35 + 0.55 * Math.abs(Math.sin(time * 2.2 + s.p));
+        ctx.fillStyle = `rgba(255,255,230,${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      drawCloud(110 + Math.sin(time * 0.2) * 14, 72, 1.0);
+      drawCloud(560 + Math.cos(time * 0.18) * 16, 118, 0.85);
+      drawCloud(340 + Math.sin(time * 0.15 + 1) * 12, 54, 0.72);
+    }
+
+    // 3. 사다리
+    for (const l of st.ladders) {
+      drawLadder(l.x, FLOOR_Y[l.to], FLOOR_Y[l.from], th);
+    }
+
+    // 4. 플랫폼 (벽돌) 및 바닥 (잔디)
+    for (let f = 0; f < FLOOR_Y.length; f++) {
+      const fy = FLOOR_Y[f];
+      const segs = st.floors[f] || [];
+      for (const [x1, x2] of segs) {
+        if (f === 0) {
+          ctx.fillStyle = th.ground;
+          ctx.fillRect(x1, fy, x2 - x1, GROUND_H);
+          ctx.fillStyle = th.groundTop;
+          ctx.fillRect(x1, fy, x2 - x1, 9);
+          // 잔디 무늬
+          ctx.fillStyle = "rgba(255,255,255,0.16)";
+          for (let gx = x1 + 14; gx < x2 - 10; gx += 34) {
+            ctx.fillRect(gx, fy + 16, 14, 5);
+          }
+        } else {
+          drawBricks(x1, fy, x2 - x1, PLAT_H, th);
+        }
+      }
+    }
+
+    // 5. 보너스 항아리
+    for (const p of pots) {
+      if (p.opened) continue;
+      const bob = Math.sin(time * 4 + p.phase) * 2;
+      drawPot(p.x, p.y + bob);
+    }
+
+    // 6. 과일
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const f of fruits) {
+      if (f.collected) continue;
+      const bob = Math.sin(time * 3.6 + f.phase) * 3.5;
+      // 은은한 빛 halo
+      ctx.fillStyle = "rgba(255, 255, 200, 0.25)";
+      ctx.beginPath();
+      ctx.arc(f.x, f.y + bob, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = "26px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
+      ctx.fillText(f.emoji, f.x, f.y + bob + 1);
+    }
+
+    // 7. 귀여운 너구리 캐릭터
+    drawRaccoon(player);
+
+    // 8. 파티클
+    for (const p of particles) {
+      const a = Math.max(0, p.life / p.maxLife);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 9. 점수 팝업
+    for (const pop of popups) {
+      const a = Math.max(0, pop.life / pop.maxLife);
+      ctx.globalAlpha = a;
+      ctx.font = "bold 18px 'Jua', 'Noto Sans KR', sans-serif";
+      ctx.strokeStyle = "rgba(15,23,42,0.7)";
+      ctx.lineWidth = 4;
+      ctx.strokeText(pop.text, pop.x, pop.y);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawCloud(cx, cy, s) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 20 * s, 0, Math.PI * 2);
+    ctx.arc(cx + 22 * s, cy - 6 * s, 22 * s, 0, Math.PI * 2);
+    ctx.arc(cx + 46 * s, cy, 18 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawBricks(x, y, w, h, th) {
+    // 그림자
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    ctx.fillRect(x + 2, y + h, w, 5);
+
+    ctx.fillStyle = th.brick;
+    roundRect(x, y, w, h, 5);
+    ctx.fill();
+
+    // 윗면 하이라이트
+    ctx.fillStyle = th.brickTop;
+    ctx.fillRect(x + 3, y + 1, w - 6, 4);
+
+    // 아랫면
+    ctx.fillStyle = th.brickDark;
+    ctx.fillRect(x + 2, y + h - 4, w - 4, 4);
+
+    // 벽돌 세로 줄눈
+    ctx.strokeStyle = "rgba(0,0,0,0.22)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let bx = x + 28; bx < x + w - 8; bx += 28) {
+      ctx.moveTo(bx, y + 3);
+      ctx.lineTo(bx, y + h - 2);
+    }
+    ctx.stroke();
+  }
+
+  function drawLadder(cx, topY, botY, th) {
+    const leftX = cx - LADDER_W / 2;
+    const rightX = cx + LADDER_W / 2;
+
+    // 기둥 그림자
+    ctx.strokeStyle = "rgba(0,0,0,0.22)";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(leftX + 2, topY);
+    ctx.lineTo(leftX + 2, botY);
+    ctx.moveTo(rightX + 2, topY);
+    ctx.lineTo(rightX + 2, botY);
+    ctx.stroke();
+
+    // 가로대
+    ctx.strokeStyle = th.ladderDark;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    for (let ry = topY + 14; ry < botY - 4; ry += 18) {
+      ctx.moveTo(leftX + 2, ry);
+      ctx.lineTo(rightX - 2, ry);
+    }
+    ctx.stroke();
+
+    // 세로 기둥
+    ctx.strokeStyle = th.ladder;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(leftX, topY - 2);
+    ctx.lineTo(leftX, botY);
+    ctx.moveTo(rightX, topY - 2);
+    ctx.lineTo(rightX, botY);
+    ctx.stroke();
+  }
+
+  function drawPot(x, y) {
+    // 은은한 반짝임
+    ctx.fillStyle = "rgba(255, 224, 102, 0.25)";
+    ctx.beginPath();
+    ctx.arc(x, y, 19, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 항아리 몸통
+    ctx.fillStyle = "#e07a3a";
+    ctx.beginPath();
+    ctx.ellipse(x, y + 3, 13, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#7c3210";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 입구
+    ctx.fillStyle = "#f4a261";
+    roundRect(x - 10, y - 13, 20, 6, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // 물음표
+    ctx.fillStyle = "#fff8dc";
+    ctx.font = "bold 14px 'Jua', sans-serif";
+    ctx.fillText("?", x, y + 4);
+  }
+
+  function drawRaccoon(p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+
+    // 그림자
+    if (p.onGround) {
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 16, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const walkSwing = p.onGround && Math.abs(p.vx) > 5 ? Math.sin(p.anim) * 6 : 0;
+    const climbSwing = p.onLadder ? Math.sin(p.anim) * 5 : 0;
+
+    if (!p.onLadder) ctx.scale(p.facing, 1);
+
+    // 줄무늬 꼬리
+    ctx.save();
+    const tailWag = Math.sin(time * 7 + (p.vx !== 0 ? p.anim : 0)) * 0.2;
+    ctx.translate(-12, -16);
+    ctx.rotate(-0.4 + tailWag);
+    ctx.fillStyle = "#9c7a5f";
+    ctx.beginPath();
+    ctx.ellipse(-8, 0, 11, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#4b3621";
+    ctx.fillRect(-13, -5, 4, 10);
+    ctx.fillRect(-6, -5, 4, 10);
+    ctx.restore();
+
+    // 다리
+    ctx.fillStyle = "#5c4033";
+    ctx.beginPath();
+    ctx.arc(-6 + walkSwing, -5 + climbSwing, 5, 0, Math.PI * 2);
+    ctx.arc(6 - walkSwing, -5 - climbSwing, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 몸통 (통통하고 귀엽게)
+    ctx.fillStyle = "#a68265";
+    ctx.beginPath();
+    ctx.ellipse(0, -17, 13, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 배
+    ctx.fillStyle = "#f0dfc8";
+    ctx.beginPath();
+    ctx.ellipse(2, -16, 8, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 머리
+    ctx.fillStyle = "#a68265";
+    ctx.beginPath();
+    ctx.ellipse(0, -32, 14, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 귀
+    ctx.fillStyle = "#8a684d";
+    ctx.beginPath();
+    ctx.arc(-10, -41, 5.5, 0, Math.PI * 2);
+    ctx.arc(10, -41, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f5d0b5";
+    ctx.beginPath();
+    ctx.arc(-10, -41, 2.8, 0, Math.PI * 2);
+    ctx.arc(10, -41, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (!p.onLadder) {
+      // 얼굴 마스크
+      ctx.fillStyle = "#4b3621";
+      ctx.beginPath();
+      ctx.ellipse(-4, -32, 5.5, 4.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(6, -32, 5.5, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 눈 반짝이
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(-3, -33, 2.1, 0, Math.PI * 2);
+      ctx.arc(7, -33, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.arc(-2.4, -33, 1.1, 0, Math.PI * 2);
+      ctx.arc(7.6, -33, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 주둥이 & 코
+      ctx.fillStyle = "#f5e6d3";
+      ctx.beginPath();
+      ctx.ellipse(2, -26, 6, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#2b1d12";
+      ctx.beginPath();
+      ctx.arc(3, -27, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // 사다리 탈 때는 뒷모습 귀여운 팔
+      ctx.fillStyle = "#8a684d";
+      ctx.beginPath();
+      ctx.arc(-13, -26 - climbSwing, 4.5, 0, Math.PI * 2);
+      ctx.arc(13, -26 + climbSwing, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  // 입력 바인딩
+  function setKey(k, pressed) {
+    if (k === "jump") {
+      if (pressed && !input.jump) {
+        jumpBufferTimer = JUMP_BUFFER;
+      }
+      input.jump = pressed;
+    } else if (k in input) {
+      input[k] = pressed;
+    }
+  }
+
+  function clearInputs() {
+    input.left = input.right = input.up = input.down = input.jump = false;
+    jumpBufferTimer = 0;
+    document.querySelectorAll(".ctrl-btn").forEach((b) => b.classList.remove("pressed"));
+  }
+
+  // 하단 컨트롤 버튼 (멀티터치 대응 pointer events)
+  document.querySelectorAll(".ctrl-btn").forEach((btn) => {
+    const key = btn.dataset.key;
+    const activePointers = new Set();
+
+    const press = (e) => {
+      e.preventDefault();
+      window.RaccoonAudio.unlock();
+      if (btn.setPointerCapture) {
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      activePointers.add(e.pointerId);
+      btn.classList.add("pressed");
+      setKey(key, true);
+    };
+
+    const release = (e) => {
+      e.preventDefault();
+      activePointers.delete(e.pointerId);
+      if (activePointers.size === 0) {
+        btn.classList.remove("pressed");
+        setKey(key, false);
+      }
+    };
+
+    btn.addEventListener("pointerdown", press);
+    btn.addEventListener("pointerup", release);
+    btn.addEventListener("pointercancel", release);
+    btn.addEventListener("lostpointercapture", release);
+    btn.addEventListener("contextmenu", (e) => e.preventDefault());
+  });
+
+  // 키보드 조작 지원
+  const keyMap = {
+    ArrowLeft: "left",
+    KeyA: "left",
+    ArrowRight: "right",
+    KeyD: "right",
+    ArrowUp: "up",
+    KeyW: "up",
+    ArrowDown: "down",
+    KeyS: "down",
+    Space: "jump",
+    KeyZ: "jump",
+    KeyX: "jump",
+  };
+
+  window.addEventListener("keydown", (e) => {
+    const k = keyMap[e.code];
+    if (!k) return;
+    e.preventDefault();
+    window.RaccoonAudio.unlock();
+    setKey(k, true);
+  });
+
+  window.addEventListener("keyup", (e) => {
+    const k = keyMap[e.code];
+    if (!k) return;
+    e.preventDefault();
+    setKey(k, false);
+  });
+
+  window.addEventListener("blur", clearInputs);
+
+  // 버튼 액션
+  startBtn.addEventListener("click", () => {
+    window.RaccoonAudio.unlock();
+    score = 0;
+    loadStage(stageIdx);
+    startOverlay.classList.add("hidden");
+    clearOverlay.classList.add("hidden");
+    mode = "playing";
+  });
+
+  restartBtn.addEventListener("click", () => {
+    window.RaccoonAudio.unlock();
+    clearInputs();
+    loadStage(stageIdx);
+    clearOverlay.classList.add("hidden");
+    startOverlay.classList.add("hidden");
+    mode = "playing";
+  });
+
+  replayStageBtn.addEventListener("click", () => {
+    window.RaccoonAudio.unlock();
+    clearInputs();
+    loadStage(stageIdx);
+    clearOverlay.classList.add("hidden");
+    mode = "playing";
+  });
+
+  nextStageBtn.addEventListener("click", () => {
+    window.RaccoonAudio.unlock();
+    clearInputs();
+    if (stageIdx >= window.RACCOON_STAGES.length - 1) {
+      stageIdx = 0;
+      score = 0;
+    } else {
+      stageIdx += 1;
+    }
+    loadStage(stageIdx);
+    clearOverlay.classList.add("hidden");
+    mode = "playing";
+  });
+
+  soundBtn.addEventListener("click", () => {
+    const on = window.RaccoonAudio.toggle();
+    soundBtn.textContent = on ? "🔊" : "🔇";
+  });
+
+  // 메인 루프
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  buildStageChips();
+  loadStage(stageIdx);
+  requestAnimationFrame(loop);
+})();

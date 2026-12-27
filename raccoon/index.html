@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e293b" />
+  <title>너구리 과일 모으기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 상단 HUD 바 -->
+    <header class="top-bar">
+      <div class="top-left">
+        <a href="../index.html" class="icon-btn" title="게임박스 목록으로" aria-label="게임박스 목록으로">🏠</a>
+        <div class="stage-pill" id="stageBadge">STAGE 1</div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill" title="남은 과일 / 전체 과일">
+          <span class="stat-icon">🍎</span>
+          <span id="fruitCount">0/0</span>
+        </div>
+        <div class="stat-pill score-pill" title="점수">
+          <span class="stat-icon">⭐</span>
+          <span id="scoreText">0</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <button class="icon-btn" id="soundBtn" type="button" title="소리 켜기/끄기" aria-label="소리 켜기/끄기">🔊</button>
+        <button class="icon-btn" id="restartBtn" type="button" title="스테이지 다시하기" aria-label="스테이지 다시하기">🔄</button>
+      </div>
+    </header>
+
+    <!-- 게임 화면 영역 -->
+    <main class="stage-wrap">
+      <div class="canvas-frame">
+        <canvas id="gameCanvas" width="720" height="480" aria-label="너구리 게임 화면"></canvas>
+
+        <!-- 시작 오버레이 -->
+        <div class="overlay" id="startOverlay">
+          <div class="overlay-card">
+            <div class="overlay-emoji" aria-hidden="true">🦝</div>
+            <h1 class="overlay-title">너구리 과일 모으기</h1>
+            <p class="overlay-desc">
+              적 몬스터가 없는 신나는 모험!<br />
+              사다리를 타고 과일을 모두 모아보세요!
+            </p>
+            <div class="stage-select-row" id="stageSelectRow"></div>
+            <button class="primary-btn" id="startBtn" type="button">게임 시작 ▶</button>
+          </div>
+        </div>
+
+        <!-- 스테이지 클리어 오버레이 -->
+        <div class="overlay hidden" id="clearOverlay">
+          <div class="overlay-card">
+            <div class="overlay-emoji" aria-hidden="true">🎉</div>
+            <h2 class="overlay-title" id="clearTitle">스테이지 클리어!</h2>
+            <p class="overlay-desc" id="clearDesc">과일을 모두 모았어요!</p>
+            <div class="clear-stats">
+              <span>⭐ 점수 <strong id="clearScore">0</strong></span>
+            </div>
+            <div class="btn-row">
+              <button class="secondary-btn" id="replayStageBtn" type="button">다시하기</button>
+              <button class="primary-btn" id="nextStageBtn" type="button">다음 스테이지 ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 게임 화면 하단 별도 컨트롤 패널 (아이 친화적 큰 버튼) -->
+    <footer class="control-deck" aria-label="게임 조작 버튼">
+      <!-- 좌측 방향 패드 (상/하/좌/우) -->
+      <div class="dpad" role="group" aria-label="이동 버튼">
+        <button class="ctrl-btn dpad-up" data-key="up" type="button" aria-label="위로 올라가기">▲</button>
+        <button class="ctrl-btn dpad-left" data-key="left" type="button" aria-label="왼쪽으로 이동">◀</button>
+        <div class="dpad-center" aria-hidden="true">🐾</div>
+        <button class="ctrl-btn dpad-right" data-key="right" type="button" aria-label="오른쪽으로 이동">▶</button>
+        <button class="ctrl-btn dpad-down" data-key="down" type="button" aria-label="아래로 내려가기">▼</button>
+      </div>
+
+      <!-- 우측 큰 점프 버튼 -->
+      <div class="jump-area">
+        <button class="ctrl-btn jump-btn" data-key="jump" type="button" aria-label="점프">
+          <span class="jump-icon" aria-hidden="true">⤒</span>
+          <span class="jump-label">점프</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="stages.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
