@@ -566,19 +566,38 @@
       drawPot(p.x, p.y + bob);
     }
 
-    // 6. 과일
+    // 6. 과일 (진하고 선명한 아케이드 스티커 스타일)
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (const f of fruits) {
       if (f.collected) continue;
       const bob = Math.sin(time * 3.6 + f.phase) * 3.5;
-      // 은은한 빛 halo
-      ctx.fillStyle = "rgba(255, 255, 200, 0.25)";
+      const fy = f.y + bob;
+
+      // 바닥 그림자
+      ctx.fillStyle = "rgba(0, 0, 0, 0.34)";
       ctx.beginPath();
-      ctx.arc(f.x, f.y + bob, 16, 0, Math.PI * 2);
+      ctx.ellipse(f.x, fy + 16, 12, 4, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.font = "26px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
-      ctx.fillText(f.emoji, f.x, f.y + bob + 1);
+
+      // 진한 원형 배경 배지 + 흰 테두리 (어떤 배경에서도 선명하게!)
+      ctx.fillStyle = "#fff8dc";
+      ctx.beginPath();
+      ctx.arc(f.x, fy, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#f59e0b";
+      ctx.stroke();
+
+      // 선명하고 큰 과일
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetY = 2;
+      ctx.font = "bold 30px 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif";
+      ctx.fillText(f.emoji, f.x, fy + 1);
+      ctx.restore();
     }
 
     // 7. 귀여운 너구리 캐릭터
