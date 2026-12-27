@@ -784,14 +784,8 @@
     const spikeH = 24;
     const totalW = count * spikeW;
     const startX = cx - totalW / 2;
-    const pulse = 0.25 + 0.2 * Math.sin(time * 7);
 
-    // 위험 경고 붉은 빛 (펄스 효과)
     ctx.save();
-    ctx.fillStyle = `rgba(255, 23, 68, ${pulse.toFixed(2)})`;
-    ctx.beginPath();
-    ctx.ellipse(cx, floorY - 10, totalW * 0.7 + 8, 16, 0, 0, Math.PI * 2);
-    ctx.fill();
 
     // 가시 하나하나 진하고 날카롭게
     for (let i = 0; i < count; i++) {
