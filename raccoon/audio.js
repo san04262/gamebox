@@ -186,5 +186,16 @@
     playBounce() {
       tone(260, 390, 0.1, "sine", 0.1);
     },
+    playLoseLife() {
+      tone(420, 120, 0.34, "sawtooth", 0.11, 0);
+      tone(220, 90, 0.25, "triangle", 0.12, 0.16);
+    },
+    playGameOver() {
+      const notes = [392.0, 349.23, 329.63, 261.63];
+      const times = [0, 0.16, 0.32, 0.48];
+      notes.forEach((n, i) => {
+        tone(n, n * 0.94, i === notes.length - 1 ? 0.36 : 0.14, "triangle", 0.15, times[i]);
+      });
+    },
   };
 })();

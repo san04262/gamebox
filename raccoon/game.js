@@ -21,15 +21,18 @@
 
   // UI 요소
   const stageBadge = document.getElementById("stageBadge");
+  const livesTextEl = document.getElementById("livesText");
   const fruitCountEl = document.getElementById("fruitCount");
   const scoreTextEl = document.getElementById("scoreText");
   const soundBtn = document.getElementById("soundBtn");
   const restartBtn = document.getElementById("restartBtn");
   const startOverlay = document.getElementById("startOverlay");
   const clearOverlay = document.getElementById("clearOverlay");
+  const gameOverOverlay = document.getElementById("gameOverOverlay");
   const startBtn = document.getElementById("startBtn");
   const nextStageBtn = document.getElementById("nextStageBtn");
   const replayStageBtn = document.getElementById("replayStageBtn");
+  const retryFromOverBtn = document.getElementById("retryFromOverBtn");
   const clearTitle = document.getElementById("clearTitle");
   const clearDesc = document.getElementById("clearDesc");
   const clearScore = document.getElementById("clearScore");
@@ -40,9 +43,13 @@
   let jumpBufferTimer = 0;
 
   // 게임 상태
-  let mode = "title"; // title | playing | clear
+  const MAX_LIVES = 3;
+  let mode = "title"; // title | playing | falling | clear | gameover
   let stageIdx = 0;
   let score = 0;
+  let lives = MAX_LIVES;
+  let fallTimer = 0;
+  let blinkTimer = 0;
   let totalFruits = 0;
   let collectedFruits = 0;
   let fruits = [];
@@ -65,6 +72,7 @@
     ladderX: 0,
     isJumping: false,
     jumpVx: 0,
+    fallStartY: FLOOR_Y[0],
     coyote: 0,
     anim: 0,
   };
@@ -116,9 +124,17 @@
     }));
     totalFruits = fruits.length;
     collectedFruits = 0;
+    lives = MAX_LIVES;
+    fallTimer = 0;
+    blinkTimer = 0;
     particles = [];
     popups = [];
 
+    resetPlayerToStart(st);
+    updateHud();
+  }
+
+  function resetPlayerToStart(st) {
     player.x = st.start.x;
     player.y = FLOOR_Y[st.start.f];
     player.vx = 0;
@@ -128,15 +144,27 @@
     player.onLadder = false;
     player.isJumping = false;
     player.jumpVx = 0;
+    player.fallStartY = FLOOR_Y[st.start.f];
     player.coyote = COYOTE_TIME;
     player.anim = 0;
-
-    updateHud();
   }
 
   function updateHud() {
+    livesTextEl.textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, MAX_LIVES - lives));
     fruitCountEl.textContent = `${collectedFruits}/${totalFruits}`;
     scoreTextEl.textContent = score.toLocaleString();
+  }
+
+  function triggerFallDeath() {
+    if (mode !== "playing") return;
+    mode = "falling";
+    fallTimer = 0.85;
+    clearInputs();
+    lives = Math.max(0, lives - 1);
+    updateHud();
+    window.RaccoonAudio.playLoseLife();
+    spawnBurst(player.x, Math.min(player.y - 14, H - 16), ["#ff6b6b", "#ffd43b", "#ffffff"], 18);
+    spawnPopup(player.x, Math.min(player.y - 36, H - 40), lives > 0 ? "앗! 떨어졌다!" : "목숨 끝!", "#ff8787");
   }
 
   function spawnBurst(x, y, colors, count = 14) {
@@ -206,7 +234,30 @@
       if (pop.life <= 0) popups.splice(i, 1);
     }
 
+    if (mode === "falling") {
+      fallTimer -= dt;
+      player.vy = Math.min(player.vy + GRAVITY * dt, 620);
+      player.y += player.vy * dt;
+      player.anim += dt * 16;
+
+      if (fallTimer <= 0) {
+        if (lives > 0) {
+          resetPlayerToStart(window.RACCOON_STAGES[stageIdx]);
+          blinkTimer = 1.2;
+          mode = "playing";
+        } else {
+          mode = "gameover";
+          window.RaccoonAudio.stopBgm();
+          window.RaccoonAudio.playGameOver();
+          gameOverOverlay.classList.remove("hidden");
+        }
+      }
+      return;
+    }
+
     if (mode !== "playing") return;
+
+    if (blinkTimer > 0) blinkTimer = Math.max(0, blinkTimer - dt);
 
     const st = window.RACCOON_STAGES[stageIdx];
 
@@ -247,6 +298,7 @@
         player.jumpVx = dir * JUMP_FORWARD_SPEED;
         player.vx = player.jumpVx;
         player.vy = JUMP_VEL * 0.92;
+        player.fallStartY = null; // 사다리에서 뛰어내릴 때는 추락 판정 제외
         jumpBufferTimer = 0;
         window.RaccoonAudio.playJump();
       } else {
@@ -330,6 +382,7 @@
       // 코요테 타임
       if (player.onGround) {
         player.coyote = COYOTE_TIME;
+        player.fallStartY = player.y;
       } else if (player.coyote > 0) {
         player.coyote -= dt;
       }
@@ -342,6 +395,7 @@
         player.jumpVx = dir * JUMP_FORWARD_SPEED;
         player.vx = player.jumpVx;
         player.vy = JUMP_VEL;
+        player.fallStartY = player.y;
         player.onGround = false;
         player.coyote = 0;
         jumpBufferTimer = 0;
@@ -374,17 +428,19 @@
               player.onGround = true;
               player.isJumping = false;
               player.jumpVx = 0;
+              player.fallStartY = fy;
               break;
             }
           }
         }
       }
 
-      // 혹시 화면 아래로 떨어지면 안전하게 0층으로 퐁!
-      if (player.y > H + 20) {
-        player.y = FLOOR_Y[0];
-        player.vy = -180;
-        window.RaccoonAudio.playBounce();
+      // 구멍으로 떨어지면 사망 처리 (목숨 -1, 스테이지당 3개)
+      if (!player.onGround && player.vy > 0) {
+        if ((player.fallStartY !== null && player.y > player.fallStartY + 30) || player.y > H + 20) {
+          triggerFallDeath();
+          return;
+        }
       }
     }
 
@@ -656,6 +712,18 @@
     ctx.save();
     ctx.translate(p.x, p.y);
 
+    // 부활 직후 깜빡임
+    if (blinkTimer > 0 && Math.floor(blinkTimer * 12) % 2 === 0) {
+      ctx.globalAlpha = 0.45;
+    }
+
+    // 떨어질 때 빙글빙글 회전
+    if (mode === "falling") {
+      ctx.translate(0, -22);
+      ctx.rotate(p.anim * 0.45);
+      ctx.translate(0, 22);
+    }
+
     // 그림자
     if (p.onGround) {
       ctx.fillStyle = "rgba(0,0,0,0.22)";
@@ -863,6 +931,7 @@
     loadStage(stageIdx);
     startOverlay.classList.add("hidden");
     clearOverlay.classList.add("hidden");
+    gameOverOverlay.classList.add("hidden");
     mode = "playing";
     window.RaccoonAudio.startBgm();
   });
@@ -873,6 +942,7 @@
     loadStage(stageIdx);
     clearOverlay.classList.add("hidden");
     startOverlay.classList.add("hidden");
+    gameOverOverlay.classList.add("hidden");
     mode = "playing";
     window.RaccoonAudio.startBgm();
   });
@@ -882,6 +952,16 @@
     clearInputs();
     loadStage(stageIdx);
     clearOverlay.classList.add("hidden");
+    gameOverOverlay.classList.add("hidden");
+    mode = "playing";
+    window.RaccoonAudio.startBgm();
+  });
+
+  retryFromOverBtn.addEventListener("click", () => {
+    window.RaccoonAudio.unlock();
+    clearInputs();
+    loadStage(stageIdx);
+    gameOverOverlay.classList.add("hidden");
     mode = "playing";
     window.RaccoonAudio.startBgm();
   });

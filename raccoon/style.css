@@ -102,6 +102,12 @@ body {
   color: #fde047;
 }
 
+.lives-pill {
+  font-size: 16px;
+  letter-spacing: 1px;
+  padding: 0 10px;
+}
+
 .stat-icon {
   font-size: 18px;
 }
@@ -394,9 +400,15 @@ body {
 
   .stage-pill,
   .stat-pill {
-    font-size: 16px;
-    padding: 0 10px;
-    height: 38px;
+    font-size: 15px;
+    padding: 0 8px;
+    height: 36px;
+  }
+
+  .lives-pill {
+    font-size: 13px;
+    letter-spacing: 0;
+    padding: 0 7px;
   }
 
   .icon-btn {
