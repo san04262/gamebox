@@ -110,6 +110,9 @@ const BASE_STAGES = [
       { f: 4, x: 280, t: "🍍" }, { f: 4, x: 360, t: "🍉" }, { f: 4, x: 440, t: "🍇" },
     ],
     pots: [{ f: 1, x: 490 }, { f: 3, x: 350 }],
+    spikes: [
+      { f: 0, x: 355, n: 1 },
+    ],
     start: { f: 0, x: 66 },
   },
   {
@@ -136,6 +139,10 @@ const BASE_STAGES = [
       { f: 4, x: 240, t: "🍉" }, { f: 4, x: 465, t: "🍇" },
     ],
     pots: [{ f: 2, x: 515 }, { f: 4, x: 575 }],
+    spikes: [
+      { f: 0, x: 310, n: 1 },
+      { f: 2, x: 225, n: 1 },
+    ],
     start: { f: 0, x: 54 },
   },
   {
@@ -162,6 +169,11 @@ const BASE_STAGES = [
       { f: 4, x: 220, t: "🍓" }, { f: 4, x: 310, t: "🍌" }, { f: 4, x: 530, t: "🍇" },
     ],
     pots: [{ f: 0, x: 660 }, { f: 3, x: 390 }, { f: 4, x: 165 }],
+    spikes: [
+      { f: 0, x: 265, n: 1 },
+      { f: 1, x: 185, n: 1 },
+      { f: 4, x: 475, n: 1 },
+    ],
     start: { f: 0, x: 60 },
   },
   {
@@ -188,6 +200,11 @@ const BASE_STAGES = [
       { f: 4, x: 145, t: "🍇" }, { f: 4, x: 425, t: "🍉" }, { f: 4, x: 585, t: "🍍" },
     ],
     pots: [{ f: 1, x: 465 }, { f: 2, x: 360 }, { f: 4, x: 205 }],
+    spikes: [
+      { f: 0, x: 340, n: 1 },
+      { f: 1, x: 425, n: 1 },
+      { f: 3, x: 205, n: 1 },
+    ],
     start: { f: 0, x: 52 },
   },
   {
@@ -214,6 +231,11 @@ const BASE_STAGES = [
       { f: 4, x: 185, t: "🍒" }, { f: 4, x: 360, t: "🍍" }, { f: 4, x: 545, t: "🍊" },
     ],
     pots: [{ f: 1, x: 400 }, { f: 2, x: 585 }, { f: 4, x: 145 }],
+    spikes: [
+      { f: 0, x: 295, n: 1 },
+      { f: 0, x: 550, n: 1 },
+      { f: 2, x: 460, n: 1 },
+    ],
     start: { f: 0, x: 58 },
   },
 ];
@@ -331,6 +353,29 @@ function generateStage(index) {
     pots.push({ f, x: px });
   }
 
+  // 난이도별 평지 가시/압정 배치 (사다리·과일·시작 지점과 충분한 간격 보장)
+  const spikes = [];
+  const spikeTarget = index < 8 ? 3 : index < 14 ? 4 : index < 20 ? 5 : index < 25 ? 6 : 7;
+  let spikeTries = 0;
+  while (spikes.length < spikeTarget && spikeTries < 80) {
+    spikeTries++;
+    const f = Math.floor(rng() * 5);
+    const seg = floors[f][Math.floor(rng() * floors[f].length)];
+    // 충분한 도약/착지 여유가 있는 평지 구간만 선택
+    if (seg[1] - seg[0] < 120) continue;
+    const minX = seg[0] + 42;
+    const maxX = seg[1] - 42;
+    if (maxX <= minX) continue;
+    const sx = Math.round(minX + rng() * (maxX - minX));
+    if (f === 0 && sx < 175) continue; // 시작 지점 보호
+    if (ladders.some((l) => (l.from === f || l.to === f) && Math.abs(l.x - sx) < 48)) continue;
+    if (fruits.some((it) => it.f === f && Math.abs(it.x - sx) < 38)) continue;
+    if (pots.some((it) => it.f === f && Math.abs(it.x - sx) < 38)) continue;
+    if (spikes.some((it) => it.f === f && Math.abs(it.x - sx) < 92)) continue;
+    const n = index >= 14 && seg[1] - seg[0] >= 180 && rng() < 0.35 ? 2 : 1;
+    spikes.push({ f, x: sx, n });
+  }
+
   return {
     name: `${theme.name} ${index + 1}`,
     theme,
@@ -338,6 +383,7 @@ function generateStage(index) {
     ladders,
     fruits,
     pots,
+    spikes,
     start: { f: 0, x: 58 },
   };
 }

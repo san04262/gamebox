@@ -54,6 +54,7 @@
   let collectedFruits = 0;
   let fruits = [];
   let pots = [];
+  let spikes = [];
   let particles = [];
   let popups = [];
   let stars = [];
@@ -122,6 +123,17 @@
       opened: false,
       phase: Math.random() * Math.PI * 2,
     }));
+    spikes = (st.spikes || []).map((sp) => {
+      const count = sp.n || 1;
+      const w = count * 18;
+      return {
+        x: sp.x,
+        y: FLOOR_Y[sp.f],
+        n: count,
+        w,
+        halfW: w / 2,
+      };
+    });
     totalFruits = fruits.length;
     collectedFruits = 0;
     lives = MAX_LIVES;
@@ -155,16 +167,20 @@
     scoreTextEl.textContent = score.toLocaleString();
   }
 
-  function triggerFallDeath() {
+  function triggerFallDeath(reason = "fall") {
     if (mode !== "playing") return;
     mode = "falling";
     fallTimer = 0.85;
     clearInputs();
     lives = Math.max(0, lives - 1);
     updateHud();
+    if (reason === "spike") {
+      player.vy = -260;
+    }
     window.RaccoonAudio.playLoseLife();
     spawnBurst(player.x, Math.min(player.y - 14, H - 16), ["#ff6b6b", "#ffd43b", "#ffffff"], 18);
-    spawnPopup(player.x, Math.min(player.y - 36, H - 40), lives > 0 ? "앗! 떨어졌다!" : "목숨 끝!", "#ff8787");
+    const msg = lives <= 0 ? "목숨 끝!" : reason === "spike" ? "앗! 가시다!" : "앗! 떨어졌다!";
+    spawnPopup(player.x, Math.min(player.y - 36, H - 40), msg, "#ff8787");
   }
 
   function spawnBurst(x, y, colors, count = 14) {
@@ -444,6 +460,19 @@
       }
     }
 
+    // 평지 가시/압정 충돌 체크 (깜빡이는 무적 시간 중에는 통과, 히트박스는 살짝 넉넉하게)
+    if (blinkTimer <= 0 && !player.onLadder) {
+      for (const sp of spikes) {
+        const dx = Math.abs(player.x - sp.x);
+        const hitX = sp.halfW + 4;
+        const footNearSpike = player.y >= sp.y - 13 && player.y <= sp.y + 8;
+        if (dx < hitX && footNearSpike) {
+          triggerFallDeath("spike");
+          return;
+        }
+      }
+    }
+
     // 과일 수집
     const px = player.x;
     const py = player.y - player.h * 0.45;
@@ -564,6 +593,11 @@
       if (p.opened) continue;
       const bob = Math.sin(time * 4 + p.phase) * 2;
       drawPot(p.x, p.y + bob);
+    }
+
+    // 5.5. 평지 가시/압정 (오리지널 너구리 스타일)
+    for (const sp of spikes) {
+      drawSpikeCluster(sp.x, sp.y, sp.n);
     }
 
     // 6. 과일 (진하고 선명한 아케이드 스티커 스타일)
@@ -697,6 +731,46 @@
     ctx.moveTo(rightX, topY - 2);
     ctx.lineTo(rightX, botY);
     ctx.stroke();
+  }
+
+  function drawSpikeCluster(cx, floorY, count) {
+    const spikeW = 18;
+    const spikeH = 19;
+    const startX = cx - (count * spikeW) / 2;
+
+    // 받침대
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(startX - 2, floorY - 4, count * spikeW + 4, 4);
+
+    for (let i = 0; i < count; i++) {
+      const x0 = startX + i * spikeW;
+      const midX = x0 + spikeW / 2;
+
+      // 가시 몸통 (밝은 은색 -> 진한 빨간 팁으로 시인성 극대화)
+      const grad = ctx.createLinearGradient(midX, floorY - spikeH, midX, floorY - 3);
+      grad.addColorStop(0, "#ff2e4c");
+      grad.addColorStop(0.38, "#f8fafc");
+      grad.addColorStop(1, "#94a3b8");
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(x0 + 1, floorY - 3);
+      ctx.lineTo(midX, floorY - spikeH);
+      ctx.lineTo(x0 + spikeW - 1, floorY - 3);
+      ctx.closePath();
+      ctx.fill();
+
+      // 진한 외곽선
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 작은 반짝이 하이라이트
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.beginPath();
+      ctx.arc(midX - 2, floorY - spikeH + 7, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   function drawPot(x, y) {
