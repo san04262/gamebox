@@ -14,6 +14,9 @@
   const volSlider = document.getElementById("volSlider");
   const volPercent = document.getElementById("volPercent");
   const restartBtn = document.getElementById("restartBtn");
+  const restartModal = document.getElementById("restartModal");
+  const confirmRestartBtn = document.getElementById("confirmRestartBtn");
+  const cancelRestartBtn = document.getElementById("cancelRestartBtn");
   const gameOverOverlay = document.getElementById("gameOverOverlay");
   const finalScoreEl = document.getElementById("finalScore");
   const finalBestEl = document.getElementById("finalBest");
@@ -844,6 +847,24 @@
 
   restartBtn.addEventListener("click", () => {
     window.BlastAudio.unlock();
+    if (!gameOverOverlay.classList.contains("hidden")) {
+      startNewGame();
+      return;
+    }
+    restartModal.classList.remove("hidden");
+  });
+
+  cancelRestartBtn.addEventListener("click", () => {
+    restartModal.classList.add("hidden");
+  });
+
+  restartModal.addEventListener("click", (e) => {
+    if (e.target === restartModal) restartModal.classList.add("hidden");
+  });
+
+  confirmRestartBtn.addEventListener("click", () => {
+    window.BlastAudio.unlock();
+    restartModal.classList.add("hidden");
     startNewGame();
   });
 

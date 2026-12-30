@@ -379,6 +379,48 @@ body {
   transform: translateY(3px);
 }
 
+.confirm-desc {
+  font-size: 15px;
+  font-weight: 700;
+  color: #475569;
+  margin-top: 8px;
+  margin-bottom: 18px;
+}
+
+.confirm-btn-row {
+  display: flex;
+  gap: 10px;
+}
+
+.confirm-btn-row .primary-btn,
+.confirm-btn-row .secondary-btn {
+  flex: 1;
+  font-size: 20px;
+  padding: 12px 14px;
+}
+
+.secondary-btn {
+  border: none;
+  border-radius: 18px;
+  font-family: "Jua", "Noto Sans KR", sans-serif;
+  color: #334155;
+  background: #e2e8f0;
+  box-shadow: 0 6px 0 #94a3b8;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.secondary-btn:active {
+  transform: translateY(3px);
+}
+
+#restartModal {
+  position: fixed;
+  inset: 0;
+  border-radius: 0;
+  z-index: 30;
+}
+
 /* 좁은 화면 최적화 */
 @media (max-width: 420px) {
   .app {

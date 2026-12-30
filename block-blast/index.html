@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div class="app">
@@ -76,6 +76,19 @@
       </div>
     </div>
 
+    <!-- 새 게임 확인 모달 -->
+    <div class="overlay hidden" id="restartModal" role="dialog" aria-modal="true" aria-label="새로 시작 확인">
+      <div class="overlay-card">
+        <div class="overlay-emoji" aria-hidden="true">🔄</div>
+        <h2 class="overlay-title">새로 시작할까요?</h2>
+        <p class="confirm-desc">지금까지 쌓은 점수가 사라져요!</p>
+        <div class="confirm-btn-row">
+          <button class="secondary-btn" id="cancelRestartBtn" type="button">아니오</button>
+          <button class="primary-btn" id="confirmRestartBtn" type="button">예</button>
+        </div>
+      </div>
+    </div>
+
     <!-- 중앙 8x8 보드 + 하단 3개 블록 트레이 (캔버스 하나로 매끄럽게 드래그&드롭!) -->
     <main class="play-area" id="playArea">
       <canvas id="gameCanvas" aria-label="블럭 블라스트 게임 화면"></canvas>
@@ -102,7 +115,7 @@
     </main>
   </div>
 
-  <script src="audio.js?v=3"></script>
-  <script src="game.js?v=3"></script>
+  <script src="audio.js?v=4"></script>
+  <script src="game.js?v=4"></script>
 </body>
 </html>
