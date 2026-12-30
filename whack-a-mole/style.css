@@ -379,16 +379,24 @@ body {
 }
 
 .overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  background: rgba(18, 42, 18, 0.56);
+  border-radius: 24px;
+  background: rgba(18, 42, 18, 0.52);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
-  z-index: 50;
+  padding: 16px;
+  z-index: 40;
+}
+
+#optionsModal {
+  position: fixed;
+  inset: 0;
+  border-radius: 0;
+  z-index: 60;
 }
 
 .overlay-card {
