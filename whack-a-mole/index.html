@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3c8d40" />
+  <title>두더지 잡기 🔨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=1" />
+</head>
+<body>
+  <div class="app">
+    <!-- 상단 공통 HUD -->
+    <header class="top-bar">
+      <div class="top-left">
+        <a href="../index.html" class="icon-btn" title="게임박스 목록으로" aria-label="게임박스 목록으로">🏠</a>
+        <div class="mode-pill" id="timeModeBadge" title="제한 시간">⏱️ 30초</div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill timer-pill" id="timerPill" title="남은 시간">
+          <span class="stat-icon">⏰</span>
+          <span id="timeText">30</span>
+        </div>
+        <div class="stat-pill score-pill" title="점수">
+          <span class="stat-icon">⭐</span>
+          <span id="scoreText">0</span>
+        </div>
+        <div class="stat-pill best-pill" title="최고 점수">
+          <span class="stat-icon">🏆</span>
+          <span id="bestText">0</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <button class="icon-btn" id="openOptionsBtn" type="button" title="옵션 설정" aria-label="옵션 설정">⚙️</button>
+        <button class="icon-btn" id="restartBtn" type="button" title="다시 시작" aria-label="다시 시작">🔄</button>
+      </div>
+    </header>
+
+    <!-- 중앙 3×3 두더지 밭 -->
+    <main class="play-area">
+      <div class="combo-banner hidden" id="comboBanner" aria-live="polite">🔥 3 콤보!</div>
+
+      <div class="field-card">
+        <div class="mole-grid" id="moleGrid" role="grid" aria-label="3x3 두더지 구멍"></div>
+        <!-- 뿅망치 커서 이펙트 -->
+        <div class="hammer-fx hidden" id="hammerFx" aria-hidden="true">🔨</div>
+      </div>
+
+      <div class="legend-row" aria-hidden="true">
+        <span class="legend-chip">🟤 일반 +10</span>
+        <span class="legend-chip gold">👑 황금 +30</span>
+        <span class="legend-chip time">⏰ 시간 +2초</span>
+      </div>
+
+      <!-- 옵션 설정 모달 -->
+      <div class="overlay hidden" id="optionsModal" role="dialog" aria-modal="true" aria-label="옵션 설정">
+        <div class="overlay-card options-card">
+          <div class="options-header">
+            <h2 class="options-title">⚙️ 옵션 설정</h2>
+            <button class="close-x-btn" id="closeOptionsBtn" type="button" title="닫기" aria-label="닫기">✖</button>
+          </div>
+
+          <div class="options-list">
+            <div class="option-row">
+              <div class="option-info">
+                <span class="option-title">🔊 게임 소리</span>
+                <span class="option-sub">배경음악 · 효과음 전체</span>
+              </div>
+              <button class="option-toggle-btn" id="soundToggleBtn" type="button">🔊 켜짐</button>
+            </div>
+
+            <div class="option-row">
+              <div class="option-info">
+                <span class="option-title">🎵 배경음악</span>
+                <span class="option-sub">신나는 두더지 밭 BGM</span>
+              </div>
+              <button class="option-toggle-btn" id="bgmToggleBtn" type="button">🎵 켜짐</button>
+            </div>
+
+            <div class="option-row option-volume-row">
+              <div class="option-volume-head">
+                <span class="option-title">🎚️ 사운드 크기</span>
+                <span class="volume-value-pill" id="volPercent">85%</span>
+              </div>
+              <div class="volume-slider-wrap">
+                <span>🔈</span>
+                <input type="range" id="volSlider" class="vol-slider" min="0" max="100" step="5" value="85" aria-label="사운드 크기" />
+                <span>🔊</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 시작 오버레이 -->
+      <div class="overlay" id="startOverlay">
+        <div class="overlay-card">
+          <div class="overlay-emoji" aria-hidden="true">🔨</div>
+          <h1 class="overlay-title">두더지 잡기!</h1>
+          <p class="overlay-desc">
+            쑥! 올라오는 두더지를<br />
+            마우스나 손가락으로 콕! 잡아보세요!
+          </p>
+
+          <div class="duration-select" role="group" aria-label="게임 시간 선택">
+            <button class="duration-btn active" data-sec="30" type="button">30초 (기본)</button>
+            <button class="duration-btn" data-sec="60" type="button">60초 (길게)</button>
+          </div>
+
+          <button class="primary-btn" id="startBtn" type="button">게임 시작 ▶</button>
+        </div>
+      </div>
+
+      <!-- 종료 오버레이 -->
+      <div class="overlay hidden" id="gameOverOverlay">
+        <div class="overlay-card">
+          <div class="overlay-emoji" aria-hidden="true">🎉</div>
+          <h2 class="overlay-title">시간 종료!</h2>
+          <p class="overlay-desc" id="resultMsg">우와! 정말 빨랐어요!</p>
+
+          <div class="result-grid">
+            <div class="result-box">
+              <span>최종 점수</span>
+              <strong id="finalScore">0</strong>
+            </div>
+            <div class="result-box best-box">
+              <span>최고 점수</span>
+              <strong id="finalBest">0</strong>
+            </div>
+            <div class="result-box">
+              <span>잡은 수</span>
+              <strong id="finalCaught">0</strong>
+            </div>
+            <div class="result-box">
+              <span>최대 콤보</span>
+              <strong id="finalCombo">0</strong>
+            </div>
+          </div>
+
+          <div class="new-record hidden" id="newRecordBadge">🏆 최고 기록 갱신!!</div>
+
+          <div class="btn-row">
+            <button class="secondary-btn" id="changeTimeBtn" type="button">시간 바꾸기</button>
+            <button class="primary-btn" id="retryBtn" type="button">다시 도전 ▶</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="audio.js?v=1"></script>
+  <script src="game.js?v=1"></script>
+</body>
+</html>
