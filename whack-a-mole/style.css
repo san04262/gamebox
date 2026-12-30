@@ -151,27 +151,32 @@ body {
   gap: 12px;
 }
 
-.combo-banner {
+/* 구멍 하단 콤보 팝업 */
+.combo-pop {
   position: absolute;
-  top: 2px;
   left: 50%;
+  bottom: 2%;
   transform: translateX(-50%);
-  padding: 6px 16px;
+  padding: 3px 11px;
   border-radius: 999px;
   background: linear-gradient(135deg, #ff7b00 0%, #ff3d77 100%);
   color: #fff;
   font-family: "Jua", "Noto Sans KR", sans-serif;
-  font-size: 20px;
+  font-size: clamp(13px, 3vw, 17px);
   letter-spacing: 0.02em;
-  box-shadow: 0 6px 16px rgba(255, 61, 119, 0.35);
-  z-index: 6;
+  border: 2px solid #fff7d6;
+  box-shadow: 0 4px 10px rgba(255, 61, 119, 0.45);
+  z-index: 29;
   pointer-events: none;
-  animation: comboPop 0.25s cubic-bezier(0.22, 1.35, 0.36, 1);
+  white-space: nowrap;
+  animation: comboHolePop 0.68s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
 }
 
-@keyframes comboPop {
-  from { transform: translateX(-50%) scale(0.7); }
-  to { transform: translateX(-50%) scale(1); }
+@keyframes comboHolePop {
+  0% { opacity: 1; transform: translate(-50%, 6px) scale(0.7); }
+  22% { opacity: 1; transform: translate(-50%, -2px) scale(1.12); }
+  75% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -14px) scale(0.92); }
 }
 
 .field-card {
@@ -369,88 +374,113 @@ body {
   100% { transform: translate(0, 0) scale(1); }
 }
 
-/* 타격 섬광 */
+/* 타격 섬광 (맞은 두더지 구멍 중앙) */
 .hit-flash {
   position: absolute;
-  width: 96px;
-  height: 96px;
-  margin-left: -48px;
-  margin-top: -48px;
+  left: 50%;
+  top: 44%;
+  width: 112px;
+  height: 112px;
+  margin-left: -56px;
+  margin-top: -56px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(255, 238, 120, 0.72) 45%, rgba(255, 160, 40, 0) 72%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.98) 0%, rgba(255, 238, 120, 0.85) 42%, rgba(255, 160, 40, 0) 74%);
   pointer-events: none;
-  z-index: 18;
-  animation: flashBurst 0.26s ease-out forwards;
+  z-index: 25;
+  animation: flashBurst 0.32s ease-out forwards;
 }
 
 .hit-flash.gold {
-  width: 128px;
-  height: 128px;
-  margin-left: -64px;
-  margin-top: -64px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.98) 0%, rgba(255, 224, 70, 0.85) 48%, rgba(255, 140, 0, 0) 74%);
+  width: 140px;
+  height: 140px;
+  margin-left: -70px;
+  margin-top: -70px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 224, 70, 0.92) 45%, rgba(255, 140, 0, 0) 76%);
 }
 
 .hit-flash.time {
-  width: 120px;
-  height: 120px;
-  margin-left: -60px;
-  margin-top: -60px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.98) 0%, rgba(126, 249, 255, 0.82) 48%, rgba(14, 165, 233, 0) 74%);
+  width: 132px;
+  height: 132px;
+  margin-left: -66px;
+  margin-top: -66px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(126, 249, 255, 0.9) 45%, rgba(14, 165, 233, 0) 76%);
 }
 
 @keyframes flashBurst {
   0% { transform: scale(0.35); opacity: 1; }
-  45% { transform: scale(1.15); opacity: 0.95; }
-  100% { transform: scale(1.55); opacity: 0; }
+  45% { transform: scale(1.2); opacity: 0.95; }
+  100% { transform: scale(1.65); opacity: 0; }
 }
 
-/* 충격파 링 */
+/* 충격파 링 (맞은 두더지 구멍 중앙) */
 .hit-ring {
   position: absolute;
-  width: 44px;
-  height: 44px;
-  margin-left: -22px;
-  margin-top: -22px;
+  left: 50%;
+  top: 44%;
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
   border-radius: 50%;
-  border: 5px solid #fff380;
-  box-shadow: 0 0 14px rgba(255, 230, 80, 0.9);
+  border: 6px solid #fff380;
+  box-shadow: 0 0 18px rgba(255, 230, 80, 0.95);
   pointer-events: none;
-  z-index: 19;
-  animation: ringExpand 0.36s cubic-bezier(0.16, 0.9, 0.3, 1) forwards;
+  z-index: 26;
+  animation: ringExpand 0.42s cubic-bezier(0.16, 0.9, 0.3, 1) forwards;
 }
 
 .hit-ring.gold {
   border-color: #ffe04d;
-  border-width: 6px;
-  box-shadow: 0 0 18px rgba(255, 200, 40, 0.95);
+  border-width: 7px;
+  box-shadow: 0 0 22px rgba(255, 200, 40, 1);
 }
 
 .hit-ring.time {
   border-color: #67e8f9;
-  border-width: 6px;
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.95);
+  border-width: 7px;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 1);
 }
 
 .hit-ring.combo {
   border-color: #ff6b9d;
-  box-shadow: 0 0 18px rgba(255, 107, 157, 0.95);
+  box-shadow: 0 0 22px rgba(255, 107, 157, 1);
 }
 
 @keyframes ringExpand {
-  0% { transform: scale(0.4); opacity: 1; }
-  100% { transform: scale(2.8); opacity: 0; }
+  0% { transform: scale(0.45); opacity: 1; }
+  100% { transform: scale(2.9); opacity: 0; }
 }
 
-/* 방사형 파티클 (별·스파크·조각) */
+/* 만화 스타일 타격 버스트 (맞은 두더지 머리 위) */
+.hit-burst {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 90px;
+  height: 90px;
+  transform: translate(-50%, -50%) scale(0.3);
+  pointer-events: none;
+  z-index: 27;
+  animation: burstPop 0.38s cubic-bezier(0.18, 1.35, 0.32, 1) forwards;
+}
+
+@keyframes burstPop {
+  0% { transform: translate(-50%, -50%) scale(0.3) rotate(-18deg); opacity: 1; }
+  45% { transform: translate(-50%, -50%) scale(1.18) rotate(8deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.38) rotate(14deg); opacity: 0; }
+}
+
+/* 방사형 파티클 (맞은 두더지 구멍 중앙에서 발사) */
 .hit-particle {
   position: absolute;
+  left: 50%;
+  top: 44%;
   pointer-events: none;
-  z-index: 22;
-  font-size: var(--psize, 18px);
+  z-index: 28;
+  font-size: var(--psize, 20px);
   line-height: 1;
   transform: translate(-50%, -50%);
-  animation: particleFly var(--pdur, 0.48s) cubic-bezier(0.12, 0.85, 0.25, 1) forwards;
+  animation: particleFly var(--pdur, 0.54s) cubic-bezier(0.12, 0.85, 0.25, 1) forwards;
 }
 
 .hit-particle.dot {

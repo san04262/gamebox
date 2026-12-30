@@ -5,7 +5,6 @@
   // DOM 요소
   const moleGrid = document.getElementById("moleGrid");
   const hammerFx = document.getElementById("hammerFx");
-  const comboBanner = document.getElementById("comboBanner");
   const timeModeBadge = document.getElementById("timeModeBadge");
   const timerPill = document.getElementById("timerPill");
   const timeText = document.getElementById("timeText");
@@ -48,7 +47,6 @@
 
   let clockTimer = null;
   let spawnTimer = null;
-  let comboTimer = null;
 
   const holes = [];
 
@@ -182,11 +180,6 @@
 
   function triggerHitEffects(holeEl, type, comboCount) {
     const field = hammerFx.parentElement;
-    const fieldRect = field.getBoundingClientRect();
-    const holeRect = holeEl.getBoundingClientRect();
-    const cx = holeRect.left - fieldRect.left + holeRect.width * 0.5;
-    const cy = holeRect.top - fieldRect.top + holeRect.height * 0.46;
-
     const isBig = type === "gold" || type === "time" || comboCount >= 4;
 
     // 1. 밭 흔들림 (타격감)
@@ -194,26 +187,34 @@
     void field.offsetWidth;
     field.classList.add(isBig ? "hit-shake-big" : "hit-shake");
 
-    // 2. 섬광
+    // 2. 맞은 두더지 구멍 중앙 섬광
     const flash = document.createElement("div");
     flash.className = `hit-flash ${type === "gold" ? "gold" : type === "time" ? "time" : ""}`.trim();
-    flash.style.left = `${cx}px`;
-    flash.style.top = `${cy}px`;
-    field.appendChild(flash);
-    setTimeout(() => flash.remove(), 280);
+    holeEl.appendChild(flash);
+    setTimeout(() => flash.remove(), 340);
 
-    // 3. 충격파 링
+    // 3. 맞은 두더지 구멍 중앙 충격파 링
     const ring = document.createElement("div");
     const ringCls =
       type === "gold" ? "gold" : type === "time" ? "time" : comboCount >= 3 ? "combo" : "";
     ring.className = `hit-ring ${ringCls}`.trim();
-    ring.style.left = `${cx}px`;
-    ring.style.top = `${cy}px`;
-    field.appendChild(ring);
-    setTimeout(() => ring.remove(), 380);
+    holeEl.appendChild(ring);
+    setTimeout(() => ring.remove(), 440);
 
-    // 4. 방사형 별·스파크·색종이 파티클
-    const count = isBig ? 16 : 11;
+    // 4. 만화 스타일 타격 버스트(별 폭발) — 맞은 두더지 바로 위
+    const burst = document.createElement("div");
+    burst.className = "hit-burst";
+    const burstFill = type === "gold" ? "#ffe04d" : type === "time" ? "#67e8f9" : "#fff066";
+    const burstStroke = type === "gold" ? "#ea580c" : type === "time" ? "#0284c7" : "#f97316";
+    burst.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">
+      <polygon points="50,4 61,32 92,24 72,50 96,74 64,68 50,96 36,68 4,74 28,50 8,24 39,32"
+        fill="${burstFill}" stroke="${burstStroke}" stroke-width="5" stroke-linejoin="round"/>
+    </svg>`;
+    holeEl.appendChild(burst);
+    setTimeout(() => burst.remove(), 400);
+
+    // 5. 방사형 별·스파크·색종이 파티클 (맞은 두더지 구멍 중앙에서 발사)
+    const count = isBig ? 16 : 12;
     const palette =
       type === "gold"
         ? ["#ffe04d", "#ffae00", "#ffffff", "#fff3a1"]
@@ -231,35 +232,33 @@
 
     for (let i = 0; i < count; i++) {
       const p = document.createElement("span");
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-      const dist = (isBig ? 64 : 48) + Math.random() * (isBig ? 66 : 46);
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const dist = (isBig ? 74 : 58) + Math.random() * (isBig ? 64 : 46);
       const dx = Math.cos(angle) * dist;
-      const dy = Math.sin(angle) * dist - 14;
+      const dy = Math.sin(angle) * dist - 18;
       const useSymbol = i % 3 === 0;
 
       if (useSymbol) {
         p.className = "hit-particle";
         p.textContent = symbols[i % symbols.length];
-        p.style.setProperty("--psize", `${isBig ? 22 : 18}px`);
+        p.style.setProperty("--psize", `${isBig ? 24 : 20}px`);
       } else {
         const col = palette[i % palette.length];
         p.className = "hit-particle dot";
         p.style.background = col;
         p.style.color = col;
-        p.style.setProperty("--psize", `${8 + Math.random() * 8}px`);
+        p.style.setProperty("--psize", `${9 + Math.random() * 8}px`);
       }
 
-      p.style.left = `${cx}px`;
-      p.style.top = `${cy}px`;
       p.style.setProperty("--dx", `${dx.toFixed(1)}px`);
       p.style.setProperty("--dy", `${dy.toFixed(1)}px`);
       p.style.setProperty("--rot", `${Math.round((Math.random() - 0.5) * 420)}deg`);
-      p.style.setProperty("--pdur", `${(0.38 + Math.random() * 0.22).toFixed(2)}s`);
-      field.appendChild(p);
-      setTimeout(() => p.remove(), 650);
+      p.style.setProperty("--pdur", `${(0.44 + Math.random() * 0.22).toFixed(2)}s`);
+      holeEl.appendChild(p);
+      setTimeout(() => p.remove(), 700);
     }
 
-    // 5. 모바일 짧은 진동 피드백 (지원 기기만)
+    // 6. 모바일 짧은 진동 피드백 (지원 기기만)
     if (navigator.vibrate) {
       try { navigator.vibrate(isBig ? 28 : 16); } catch (_) {}
     }
@@ -273,20 +272,15 @@
     setTimeout(() => span.remove(), 680);
   }
 
-  function updateComboUI() {
-    if (combo >= 2) {
-      comboBanner.textContent = `🔥 ${combo} 콤보!`;
-      comboBanner.classList.remove("hidden");
-      comboBanner.style.animation = "none";
-      void comboBanner.offsetWidth;
-      comboBanner.style.animation = "";
-      clearTimeout(comboTimer);
-      comboTimer = setTimeout(() => {
-        comboBanner.classList.add("hidden");
-      }, 1100);
-    } else {
-      comboBanner.classList.add("hidden");
-    }
+  function spawnComboText(holeEl, comboCount) {
+    if (comboCount < 2) return;
+    const prev = holeEl.querySelector(".combo-pop");
+    if (prev) prev.remove();
+    const span = document.createElement("span");
+    span.className = "combo-pop";
+    span.textContent = `🔥 ${comboCount}콤보!`;
+    holeEl.appendChild(span);
+    setTimeout(() => span.remove(), 700);
   }
 
   function updateHud() {
@@ -348,7 +342,6 @@
         hole.hideTimer = setTimeout(() => {
           if (hole.up && !hole.whacked) {
             combo = 0;
-            updateComboUI();
           }
           hideHole(hole);
         }, stayMs);
@@ -367,7 +360,6 @@
 
     if (!hole.up || hole.whacked) {
       combo = 0;
-      updateComboUI();
       MoleAudio.playMiss();
       return;
     }
@@ -400,7 +392,7 @@
       MoleAudio.playHit(combo);
     }
 
-    updateComboUI();
+    spawnComboText(hole.el, combo);
     updateHud();
 
     hole.hideTimer = setTimeout(() => {
@@ -427,7 +419,6 @@
     MoleAudio.unlock();
     clearInterval(clockTimer);
     clearTimeout(spawnTimer);
-    clearTimeout(comboTimer);
     hideAllHoles();
 
     score = 0;
@@ -441,7 +432,6 @@
     startOverlay.classList.add("hidden");
     gameOverOverlay.classList.add("hidden");
     optionsModal.classList.add("hidden");
-    comboBanner.classList.add("hidden");
     hammerFx.classList.add("hidden");
 
     updateHud();
