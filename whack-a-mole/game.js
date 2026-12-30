@@ -180,6 +180,91 @@
     hammerFx.style.animation = "";
   }
 
+  function triggerHitEffects(holeEl, type, comboCount) {
+    const field = hammerFx.parentElement;
+    const fieldRect = field.getBoundingClientRect();
+    const holeRect = holeEl.getBoundingClientRect();
+    const cx = holeRect.left - fieldRect.left + holeRect.width * 0.5;
+    const cy = holeRect.top - fieldRect.top + holeRect.height * 0.46;
+
+    const isBig = type === "gold" || type === "time" || comboCount >= 4;
+
+    // 1. 밭 흔들림 (타격감)
+    field.classList.remove("hit-shake", "hit-shake-big");
+    void field.offsetWidth;
+    field.classList.add(isBig ? "hit-shake-big" : "hit-shake");
+
+    // 2. 섬광
+    const flash = document.createElement("div");
+    flash.className = `hit-flash ${type === "gold" ? "gold" : type === "time" ? "time" : ""}`.trim();
+    flash.style.left = `${cx}px`;
+    flash.style.top = `${cy}px`;
+    field.appendChild(flash);
+    setTimeout(() => flash.remove(), 280);
+
+    // 3. 충격파 링
+    const ring = document.createElement("div");
+    const ringCls =
+      type === "gold" ? "gold" : type === "time" ? "time" : comboCount >= 3 ? "combo" : "";
+    ring.className = `hit-ring ${ringCls}`.trim();
+    ring.style.left = `${cx}px`;
+    ring.style.top = `${cy}px`;
+    field.appendChild(ring);
+    setTimeout(() => ring.remove(), 380);
+
+    // 4. 방사형 별·스파크·색종이 파티클
+    const count = isBig ? 16 : 11;
+    const palette =
+      type === "gold"
+        ? ["#ffe04d", "#ffae00", "#ffffff", "#fff3a1"]
+        : type === "time"
+        ? ["#67e8f9", "#38bdf8", "#ffffff", "#a5f3fc"]
+        : comboCount >= 3
+        ? ["#ff6b9d", "#ffe066", "#ff922b", "#ffffff", "#7ef9ff"]
+        : ["#ffe066", "#ff922b", "#ffffff", "#a3e635", "#d4a373"];
+    const symbols =
+      type === "gold"
+        ? ["⭐", "✨", "👑"]
+        : type === "time"
+        ? ["✨", "⏰", "💫"]
+        : ["✨", "⭐", "💥"];
+
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement("span");
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const dist = (isBig ? 64 : 48) + Math.random() * (isBig ? 66 : 46);
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist - 14;
+      const useSymbol = i % 3 === 0;
+
+      if (useSymbol) {
+        p.className = "hit-particle";
+        p.textContent = symbols[i % symbols.length];
+        p.style.setProperty("--psize", `${isBig ? 22 : 18}px`);
+      } else {
+        const col = palette[i % palette.length];
+        p.className = "hit-particle dot";
+        p.style.background = col;
+        p.style.color = col;
+        p.style.setProperty("--psize", `${8 + Math.random() * 8}px`);
+      }
+
+      p.style.left = `${cx}px`;
+      p.style.top = `${cy}px`;
+      p.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+      p.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+      p.style.setProperty("--rot", `${Math.round((Math.random() - 0.5) * 420)}deg`);
+      p.style.setProperty("--pdur", `${(0.38 + Math.random() * 0.22).toFixed(2)}s`);
+      field.appendChild(p);
+      setTimeout(() => p.remove(), 650);
+    }
+
+    // 5. 모바일 짧은 진동 피드백 (지원 기기만)
+    if (navigator.vibrate) {
+      try { navigator.vibrate(isBig ? 28 : 16); } catch (_) {}
+    }
+  }
+
   function spawnPopText(holeEl, text, variant = "") {
     const span = document.createElement("span");
     span.className = `pop-text ${variant}`.trim();
@@ -294,6 +379,8 @@
     caught++;
     combo++;
     if (combo > maxCombo) maxCombo = combo;
+
+    triggerHitEffects(hole.el, hole.type, combo);
 
     if (hole.type === "gold") {
       const pts = 30;
