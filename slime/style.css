@@ -54,6 +54,13 @@ html, body {
   flex-wrap: nowrap;
 }
 
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .stage-map-btn {
   display: flex;
   align-items: center;

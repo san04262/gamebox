@@ -153,6 +153,12 @@ html, body {
   gap: 5px;
 }
 
+.hud-left-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
 .hud-right {
   display: flex;
   align-items: flex-start;
