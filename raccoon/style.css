@@ -293,7 +293,8 @@ body {
   z-index: 6;
 }
 
-#optionsModal {
+#optionsModal,
+#restartModal {
   z-index: 30;
   padding: 14px;
 }

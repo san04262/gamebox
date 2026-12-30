@@ -35,6 +35,9 @@
   const volSlider = document.getElementById("volSlider");
   const volPercent = document.getElementById("volPercent");
   const restartBtn = document.getElementById("restartBtn");
+  const restartModal = document.getElementById("restartModal");
+  const confirmRestartBtn = document.getElementById("confirmRestartBtn");
+  const cancelRestartBtn = document.getElementById("cancelRestartBtn");
   const startOverlay = document.getElementById("startOverlay");
   const clearOverlay = document.getElementById("clearOverlay");
   const gameOverOverlay = document.getElementById("gameOverOverlay");
@@ -1089,8 +1092,7 @@
     window.RaccoonAudio.startBgm();
   });
 
-  restartBtn.addEventListener("click", () => {
-    window.RaccoonAudio.unlock();
+  function doRestartStage() {
     clearInputs();
     loadStage(stageIdx);
     clearOverlay.classList.add("hidden");
@@ -1098,6 +1100,33 @@
     gameOverOverlay.classList.add("hidden");
     mode = "playing";
     window.RaccoonAudio.startBgm();
+  }
+
+  restartBtn.addEventListener("click", () => {
+    window.RaccoonAudio.unlock();
+    const isOverlayOpen =
+      !startOverlay.classList.contains("hidden") ||
+      !clearOverlay.classList.contains("hidden") ||
+      !gameOverOverlay.classList.contains("hidden");
+    if (isOverlayOpen) {
+      doRestartStage();
+      return;
+    }
+    restartModal.classList.remove("hidden");
+  });
+
+  cancelRestartBtn.addEventListener("click", () => {
+    restartModal.classList.add("hidden");
+  });
+
+  restartModal.addEventListener("click", (e) => {
+    if (e.target === restartModal) restartModal.classList.add("hidden");
+  });
+
+  confirmRestartBtn.addEventListener("click", () => {
+    window.RaccoonAudio.unlock();
+    restartModal.classList.add("hidden");
+    doRestartStage();
   });
 
   replayStageBtn.addEventListener("click", () => {

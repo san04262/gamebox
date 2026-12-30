@@ -280,6 +280,9 @@
   const closeSettingsBtn = document.getElementById("closeSettingsBtn");
   const pauseBtn = document.getElementById("pauseBtn");
   const restartBtn = document.getElementById("restartBtn");
+  const restartModal = document.getElementById("restartModal");
+  const confirmRestartBtn = document.getElementById("confirmRestartBtn");
+  const cancelRestartBtn = document.getElementById("cancelRestartBtn");
   const bgmBtn = document.getElementById("bgmBtn");
   const sfxBtn = document.getElementById("sfxBtn");
   const easyModeBtn = document.getElementById("easyModeBtn");
@@ -1673,7 +1676,23 @@
     pausedBySettings = false;
     togglePause();
   });
-  restartBtn.addEventListener("click", startNewGame);
+  restartBtn.addEventListener("click", () => {
+    restartModal.classList.remove("hidden");
+  });
+
+  cancelRestartBtn.addEventListener("click", () => {
+    restartModal.classList.add("hidden");
+  });
+
+  restartModal.addEventListener("click", (e) => {
+    if (e.target === restartModal) restartModal.classList.add("hidden");
+  });
+
+  confirmRestartBtn.addEventListener("click", () => {
+    restartModal.classList.add("hidden");
+    settingsModal.classList.add("hidden");
+    startNewGame();
+  });
 
   // Init
   updateEasyModeUI();

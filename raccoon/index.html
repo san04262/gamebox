@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body>
   <div class="app">
@@ -82,6 +82,19 @@
           </div>
         </div>
 
+        <!-- 새로 시작 확인 모달 -->
+        <div class="overlay hidden" id="restartModal" role="dialog" aria-modal="true" aria-label="새로 시작 확인">
+          <div class="overlay-card">
+            <div class="overlay-emoji" aria-hidden="true">🔄</div>
+            <h2 class="overlay-title">새로 시작할까요?</h2>
+            <p class="overlay-desc">현재 스테이지를 처음부터 다시 해요!</p>
+            <div class="btn-row">
+              <button class="secondary-btn" id="cancelRestartBtn" type="button">아니오</button>
+              <button class="primary-btn" id="confirmRestartBtn" type="button">예</button>
+            </div>
+          </div>
+        </div>
+
         <!-- 시작 오버레이 -->
         <div class="overlay" id="startOverlay">
           <div class="overlay-card">
@@ -149,8 +162,8 @@
     </footer>
   </div>
 
-  <script src="audio.js?v=13"></script>
-  <script src="stages.js?v=13"></script>
-  <script src="game.js?v=13"></script>
+  <script src="audio.js?v=14"></script>
+  <script src="stages.js?v=14"></script>
+  <script src="game.js?v=14"></script>
 </body>
 </html>

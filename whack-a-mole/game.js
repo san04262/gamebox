@@ -25,6 +25,9 @@
   const retryBtn = document.getElementById("retryBtn");
   const changeTimeBtn = document.getElementById("changeTimeBtn");
   const restartBtn = document.getElementById("restartBtn");
+  const restartModal = document.getElementById("restartModal");
+  const confirmRestartBtn = document.getElementById("confirmRestartBtn");
+  const cancelRestartBtn = document.getElementById("cancelRestartBtn");
 
   // 옵션 모달
   const openOptionsBtn = document.getElementById("openOptionsBtn");
@@ -524,11 +527,35 @@
 
   startBtn.addEventListener("click", startGame);
   retryBtn.addEventListener("click", startGame);
+  function closeRestartModal() {
+    restartModal.classList.add("hidden");
+    if (running && paused && optionsModal.classList.contains("hidden")) {
+      paused = false;
+      if (MoleAudio.isSoundOn() && MoleAudio.isBgmOn()) {
+        MoleAudio.startBgm();
+      }
+      spawnTimer = setTimeout(spawnMole, 450);
+    }
+  }
+
   restartBtn.addEventListener("click", () => {
-    if (!startOverlay.classList.contains("hidden")) {
+    if (!running) {
       startGame();
       return;
     }
+    paused = true;
+    clearTimeout(spawnTimer);
+    MoleAudio.stopBgm();
+    restartModal.classList.remove("hidden");
+  });
+
+  cancelRestartBtn.addEventListener("click", closeRestartModal);
+  restartModal.addEventListener("click", (e) => {
+    if (e.target === restartModal) closeRestartModal();
+  });
+
+  confirmRestartBtn.addEventListener("click", () => {
+    restartModal.classList.add("hidden");
     startGame();
   });
 

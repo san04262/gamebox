@@ -46,6 +46,9 @@
   const goClimbTextEl = document.getElementById('goClimbText');
   const undoBtn = document.getElementById('undoBtn');
   const resetBtn = document.getElementById('resetBtn');
+  const restartModal = document.getElementById('restartModal');
+  const confirmRestartBtn = document.getElementById('confirmRestartBtn');
+  const cancelRestartBtn = document.getElementById('cancelRestartBtn');
   const soundBtn = document.getElementById('soundBtn');
   const openCharModalBtn = document.getElementById('openCharModalBtn');
   const selectedCharEmojiEl = document.getElementById('selectedCharEmoji');
@@ -1753,9 +1756,34 @@
     undoBtn.addEventListener('click', undoLastSlime);
     resetBtn.addEventListener('click', () => {
       SoundFX.ensureContext();
-      SoundFX.playUndo();
-      startStage(currentStage);
+      if (restartModal) {
+        restartModal.classList.remove('hidden');
+      } else {
+        SoundFX.playUndo();
+        startStage(currentStage);
+      }
     });
+
+    if (restartModal) {
+      if (cancelRestartBtn) {
+        cancelRestartBtn.addEventListener('click', () => {
+          restartModal.classList.add('hidden');
+        });
+      }
+      restartModal.addEventListener('click', (e) => {
+        if (e.target === restartModal) {
+          restartModal.classList.add('hidden');
+        }
+      });
+      if (confirmRestartBtn) {
+        confirmRestartBtn.addEventListener('click', () => {
+          SoundFX.ensureContext();
+          SoundFX.playUndo();
+          restartModal.classList.add('hidden');
+          startStage(currentStage);
+        });
+      }
+    }
 
     function syncSoundUI() {
       const on = SoundFX.isEnabled();
