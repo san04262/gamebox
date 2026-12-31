@@ -392,16 +392,19 @@
 
     if (winner === "player") {
       playerWins++;
-      (playerHandSide === "left" ? playerArmLeft : playerArmRight).classList.add("reach-win");
-      npcCharacter.classList.add("npc-sad");
+      const winArm = playerHandSide === "left" ? playerArmLeft : playerArmRight;
+      winArm.classList.remove("reach-win");
+      void winArm.offsetWidth;
+      winArm.classList.add("reach-win");
       setSignal("승리!", "win");
       showSpeech(npc.loseLine, 2600);
       playerTip.textContent = "나이스 캐치! 내가 먼저 가져왔어요!";
       window.CardDrawAudio.playRoundWin();
     } else {
       npcWins++;
+      npcArmRight.classList.remove("reach-win");
+      void npcArmRight.offsetWidth;
       npcArmRight.classList.add("reach-win");
-      npcCharacter.classList.add("npc-happy");
       setSignal("아쉽다!", "lose");
       showSpeech(npc.winLine, 2600);
       playerTip.textContent = `${npc.short}가 조금 더 빨랐어요!`;
@@ -419,10 +422,11 @@
       actionCardWrap.classList.add(winner === "player" ? "to-player" : "to-npc");
     }, 205);
 
-    // 카드를 자기 위치로 끌어온 뒤 뒤집기!
+    // 카드를 자기 위치로 끌어온 뒤 뒤집고, NPC 표정 리액션!
     later(() => {
       flipCard.classList.add("flipped");
       window.CardDrawAudio.playFlip();
+      npcCharacter.classList.add(winner === "player" ? "npc-sad" : "npc-happy");
     }, 690);
 
     // 3판 2승 체크 (말풍선과 뒤집힌 카드를 충분히 볼 수 있게 여유 대기)

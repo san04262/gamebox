@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=11" />
 </head>
 <body>
   <div class="app">
@@ -136,30 +136,100 @@
         <!-- 유저가 가져가서 뒤집는 카드 슬롯 -->
         <div class="revealed-card-slot player-slot" id="playerCardSlot" aria-hidden="true"></div>
 
-        <!-- 유저 양손 (테이블 가장자리 아래에 노출) -->
+        <!-- 유저 양손 (동글동글 귀여운 일체형 손 SVG) -->
         <div class="player-hands" id="playerHands" aria-hidden="true">
           <div class="hand-arm player-arm left" id="playerArmLeft">
-            <div class="human-sleeve left-sleeve"></div>
-            <div class="human-hand left-hand">
-              <span class="finger thumb"></span>
-              <span class="finger f1"></span>
-              <span class="finger f2"></span>
-              <span class="finger f3"></span>
-              <span class="finger f4"></span>
-              <span class="palm"></span>
-            </div>
+            <svg viewBox="0 0 120 150" class="hand-svg" aria-hidden="true">
+              <!-- 일체형 귀여운 손 실루엣 (이음새 없음) -->
+              <path
+                d="M36,150
+                   L36,104
+                   C24,99 17,87 17,74
+                   C17,64 21,49 24,45
+                   C27,40 34,40 37,46
+                   L39,57
+                   C39,46 39,31 41,26
+                   C44,20 52,20 55,27
+                   L56,51
+                   C57,38 58,25 61,20
+                   C64,14 73,15 75,23
+                   L75,52
+                   C77,41 80,32 83,28
+                   C87,23 95,25 95,33
+                   C95,43 92,62 91,72
+                   C96,67 103,64 108,68
+                   C113,72 112,81 106,88
+                   C100,96 92,102 84,106
+                   L84,150 Z"
+                fill="url(#cuteSkinL)"
+                stroke="#b97b56"
+                stroke-width="3.6"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
+              <!-- 손가락 사이 부드러운 볼륨감 선 -->
+              <path d="M39,57 L40,66 M56,51 L56,63 M75,52 L74,64" stroke="#d49670" stroke-width="2.4" stroke-linecap="round" opacity="0.7" />
+              <!-- 귀여운 손끝 말랑 하이라이트 -->
+              <ellipse cx="30" cy="48" rx="4" ry="5" fill="#fff0e8" opacity="0.75" />
+              <ellipse cx="48" cy="29" rx="4.5" ry="5.5" fill="#fff0e8" opacity="0.75" />
+              <ellipse cx="68" cy="25" rx="4.5" ry="5.5" fill="#fff0e8" opacity="0.75" />
+              <ellipse cx="87" cy="34" rx="4" ry="5" fill="#fff0e8" opacity="0.75" />
+              <ellipse cx="103" cy="75" rx="4" ry="4.5" fill="#fff0e8" opacity="0.7" />
+              <!-- 손등 콕콕 보조개 -->
+              <ellipse cx="60" cy="84" rx="16" ry="9" fill="#ffb89e" opacity="0.22" />
+              <defs>
+                <linearGradient id="cuteSkinL" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffe1cc" />
+                  <stop offset="65%" stop-color="#ffd0b0" />
+                  <stop offset="100%" stop-color="#f2b891" />
+                </linearGradient>
+              </defs>
+            </svg>
           </div>
 
           <div class="hand-arm player-arm right" id="playerArmRight">
-            <div class="human-sleeve right-sleeve"></div>
-            <div class="human-hand right-hand">
-              <span class="finger thumb"></span>
-              <span class="finger f1"></span>
-              <span class="finger f2"></span>
-              <span class="finger f3"></span>
-              <span class="finger f4"></span>
-              <span class="palm"></span>
-            </div>
+            <svg viewBox="0 0 120 150" class="hand-svg mirror" aria-hidden="true">
+              <path
+                d="M36,150
+                   L36,104
+                   C24,99 17,87 17,74
+                   C17,64 21,49 24,45
+                   C27,40 34,40 37,46
+                   L39,57
+                   C39,46 39,31 41,26
+                   C44,20 52,20 55,27
+                   L56,51
+                   C57,38 58,25 61,20
+                   C64,14 73,15 75,23
+                   L75,52
+                   C77,41 80,32 83,28
+                   C87,23 95,25 95,33
+                   C95,43 92,62 91,72
+                   C96,67 103,64 108,68
+                   C113,72 112,81 106,88
+                   C100,96 92,102 84,106
+                   L84,150 Z"
+                fill="url(#cuteSkinR)"
+                stroke="#b97b56"
+                stroke-width="3.6"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              />
+              <path d="M39,57 L40,66 M56,51 L56,63 M75,52 L74,64" stroke="#d49670" stroke-width="2.4" stroke-linecap="round" opacity="0.7" />
+              <ellipse cx="30" cy="48" rx="4" ry="5" fill="#fff0e8" opacity="0.75" />
+              <ellipse cx="48" cy="29" rx="4.5" ry="5.5" fill="#fff0e8" opacity="0.75" />
+              <ellipse cx="68" cy="25" rx="4.5" ry="5.5" fill="#fff0e8" opacity="0.75" />
+              <ellipse cx="87" cy="34" rx="4" ry="5" fill="#fff0e8" opacity="0.75" />
+              <ellipse cx="103" cy="75" rx="4" ry="4.5" fill="#fff0e8" opacity="0.7" />
+              <ellipse cx="60" cy="84" rx="16" ry="9" fill="#ffb89e" opacity="0.22" />
+              <defs>
+                <linearGradient id="cuteSkinR" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffe1cc" />
+                  <stop offset="65%" stop-color="#ffd0b0" />
+                  <stop offset="100%" stop-color="#f2b891" />
+                </linearGradient>
+              </defs>
+            </svg>
           </div>
         </div>
 
@@ -273,7 +343,7 @@
     </main>
   </div>
 
-  <script src="audio.js?v=6"></script>
-  <script src="game.js?v=6"></script>
+  <script src="audio.js?v=10"></script>
+  <script src="game.js?v=10"></script>
 </body>
 </html>

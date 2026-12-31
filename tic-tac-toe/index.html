@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#d99a56" />
+  <title>3×3 삼목 게임 ⭕❌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+  <div class="app">
+    <!-- 상단 공통 HUD -->
+    <header class="top-bar">
+      <div class="top-left">
+        <a href="../index.html" class="icon-btn" title="게임박스 목록으로" aria-label="게임박스 목록으로">🏠</a>
+        <div class="mode-pill" id="modeBadge">🤖 혼자하기</div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill o-pill" title="백(O) 승리 횟수">
+          <span class="stone-mini white-mini">O</span>
+          <span id="scoreO">0</span>
+        </div>
+        <div class="stat-pill draw-pill" title="무승부 횟수">
+          <span class="stat-icon">🤝</span>
+          <span id="scoreDraw">0</span>
+        </div>
+        <div class="stat-pill x-pill" title="흑(X) 승리 횟수">
+          <span class="stone-mini black-mini">X</span>
+          <span id="scoreX">0</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <button class="icon-btn" id="openOptionsBtn" type="button" title="옵션 설정" aria-label="옵션 설정">⚙️</button>
+        <button class="icon-btn" id="restartBtn" type="button" title="새 판 시작" aria-label="새 판 시작">🔄</button>
+      </div>
+    </header>
+
+    <!-- 중앙 게임 무대 -->
+    <main class="play-area">
+      <!-- 차례 표시 배지 -->
+      <div class="turn-banner" id="turnBanner" aria-live="polite">
+        <span class="turn-stone white" id="turnStone">O</span>
+        <span class="turn-text" id="turnText">백(O) 차례예요!</span>
+      </div>
+
+      <!-- 3×3 삼목 보드 -->
+      <div class="board-wrap">
+        <div class="board-frame">
+          <div class="board" id="board" role="grid" aria-label="3x3 삼목 게임판"></div>
+          <!-- 승리 3줄 반짝이 선 (SVG 오버레이) -->
+          <svg class="win-line-svg hidden" id="winLineSvg" viewBox="0 0 300 300" aria-hidden="true">
+            <line id="winLineGlow" x1="0" y1="0" x2="0" y2="0" />
+            <line id="winLineCore" x1="0" y1="0" x2="0" y2="0" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- 빠른 안내 / 다시하기 버튼 -->
+      <div class="bottom-bar">
+        <button class="quick-reset-btn" id="quickResetBtn" type="button">🔄 새 판 두기</button>
+      </div>
+
+      <!-- 화려한 승리 콘페티 레이어 -->
+      <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+      <!-- 옵션 설정 모달 -->
+      <div class="overlay hidden" id="optionsModal" role="dialog" aria-modal="true" aria-label="옵션 설정">
+        <div class="overlay-card options-card">
+          <div class="options-header">
+            <h2 class="options-title">⚙️ 옵션 설정</h2>
+            <button class="close-x-btn" id="closeOptionsBtn" type="button" title="닫기" aria-label="닫기">✖</button>
+          </div>
+
+          <div class="options-list">
+            <div class="option-row">
+              <div class="option-info">
+                <span class="option-title">🔊 게임 소리</span>
+                <span class="option-sub">배경음악 · 효과음 전체</span>
+              </div>
+              <button class="option-toggle-btn" id="soundToggleBtn" type="button">🔊 켜짐</button>
+            </div>
+
+            <div class="option-row">
+              <div class="option-info">
+                <span class="option-title">🎵 배경음악</span>
+                <span class="option-sub">잔잔한 보드게임 BGM</span>
+              </div>
+              <button class="option-toggle-btn" id="bgmToggleBtn" type="button">🎵 켜짐</button>
+            </div>
+
+            <div class="option-row option-volume-row">
+              <div class="option-volume-head">
+                <span class="option-title">🎚️ 사운드 크기</span>
+                <span class="volume-value-pill" id="volPercent">85%</span>
+              </div>
+              <div class="volume-slider-wrap">
+                <span>🔈</span>
+                <input type="range" id="volSlider" class="vol-slider" min="0" max="100" step="5" value="85" aria-label="사운드 크기" />
+                <span>🔊</span>
+              </div>
+            </div>
+
+            <div class="option-row option-volume-row">
+              <span class="option-title">🎮 대결 방식</span>
+              <div class="choice-row">
+                <button class="choice-btn active" id="modeSoloBtn" type="button">🤖 혼자하기 (vs AI)</button>
+                <button class="choice-btn" id="modeDuoBtn" type="button">👫 둘이하기 (2인)</button>
+              </div>
+            </div>
+
+            <div class="option-row option-volume-row" id="aiDiffRow">
+              <span class="option-title">🧠 AI 난이도</span>
+              <div class="choice-row">
+                <button class="choice-btn active" id="aiEasyBtn" type="button">😊 쉬움</button>
+                <button class="choice-btn" id="aiHardBtn" type="button">🔥 똑똑함</button>
+              </div>
+            </div>
+
+            <div class="option-row">
+              <div class="option-info">
+                <span class="option-title">🧹 전적 초기화</span>
+                <span class="option-sub">O · X · 무승부 기록을 0으로</span>
+              </div>
+              <button class="option-toggle-btn danger-btn" id="resetScoreBtn" type="button">초기화</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 새 판 두기 확인 모달 -->
+      <div class="overlay hidden" id="restartModal" role="dialog" aria-modal="true" aria-label="새 판 확인">
+        <div class="overlay-card">
+          <div class="overlay-emoji" aria-hidden="true">🔄</div>
+          <h2 class="overlay-title">새 판을 둘까요?</h2>
+          <p class="overlay-desc">지금까지 둔 돌이 모두 지워져요!</p>
+          <div class="btn-row">
+            <button class="secondary-btn" id="cancelRestartBtn" type="button">아니오</button>
+            <button class="primary-btn" id="confirmRestartBtn" type="button">예</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 시작 오버레이 -->
+      <div class="overlay" id="startOverlay">
+        <div class="overlay-card">
+          <div class="overlay-emoji" aria-hidden="true">⭕❌</div>
+          <h1 class="overlay-title">3×3 삼목 게임!</h1>
+          <p class="overlay-desc">
+            <strong>백(O)</strong>과 <strong>흑(X)</strong>을 번갈아 놓아<br />
+            가로·세로·대각선으로 <strong>3줄</strong>을 먼저 이어보세요!
+          </p>
+
+          <div class="mode-select" role="group" aria-label="대결 방식 선택">
+            <button class="mode-btn active" data-mode="solo" type="button">🤖 혼자하기 (vs AI)</button>
+            <button class="mode-btn" data-mode="duo" type="button">👫 둘이하기 (2인)</button>
+          </div>
+
+          <button class="primary-btn" id="startBtn" type="button">게임 시작 ▶</button>
+        </div>
+      </div>
+
+      <!-- 화려한 승리 / 무승부 오버레이 -->
+      <div class="overlay hidden" id="resultOverlay">
+        <div class="overlay-card result-card" id="resultCard">
+          <div class="victory-rays hidden" id="victoryRays" aria-hidden="true"></div>
+          <div class="result-badge hidden" id="resultBadge">👑 CHAMPION 👑</div>
+          <div class="result-stone-show" id="resultStoneShow" aria-hidden="true">
+            <span class="stone-hero white" id="resultHeroStone">O</span>
+          </div>
+          <h2 class="overlay-title result-title" id="resultTitle">백(O) 승리!!</h2>
+          <p class="overlay-desc" id="resultDesc">우와! 멋진 3줄 완성!</p>
+
+          <div class="result-score-row">
+            <div class="rs-box o-box">
+              <span>백 (O)</span>
+              <strong id="finalO">0</strong>
+            </div>
+            <div class="rs-box draw-box">
+              <span>무승부</span>
+              <strong id="finalDraw">0</strong>
+            </div>
+            <div class="rs-box x-box">
+              <span>흑 (X)</span>
+              <strong id="finalX">0</strong>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="secondary-btn" id="changeModeBtn" type="button">모드 변경</button>
+            <button class="primary-btn" id="playAgainBtn" type="button">한 판 더! ▶</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="audio.js?v=7"></script>
+  <script src="game.js?v=7"></script>
+</body>
+</html>
