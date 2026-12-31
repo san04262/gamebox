@@ -1013,11 +1013,92 @@
   function clearInputs() {
     input.left = input.right = input.up = input.down = input.jump = false;
     jumpBufferTimer = 0;
+    if (typeof dpadPointers !== "undefined") dpadPointers.clear();
     document.querySelectorAll(".ctrl-btn").forEach((b) => b.classList.remove("pressed"));
   }
 
-  // 하단 컨트롤 버튼 (멀티터치 대응 pointer events)
+  // 좌측 방향 패드: 개별 탭 + 누른 채 드래그(조이패드) 두 가지 방식 모두 지원
+  const dpadEl = document.querySelector(".dpad");
+  const dpadBtns = {
+    up: dpadEl ? dpadEl.querySelector('[data-key="up"]') : null,
+    down: dpadEl ? dpadEl.querySelector('[data-key="down"]') : null,
+    left: dpadEl ? dpadEl.querySelector('[data-key="left"]') : null,
+    right: dpadEl ? dpadEl.querySelector('[data-key="right"]') : null,
+  };
+  const dpadDirs = ["up", "down", "left", "right"];
+  const dpadPointers = new Map();
+
+  function syncDpadState() {
+    const active = { up: false, down: false, left: false, right: false };
+    for (const dir of dpadPointers.values()) {
+      if (dir && dir in active) active[dir] = true;
+    }
+    for (const dir of dpadDirs) {
+      setKey(dir, active[dir]);
+      if (dpadBtns[dir]) {
+        dpadBtns[dir].classList.toggle("pressed", active[dir]);
+      }
+    }
+  }
+
+  function resolveDpadDir(clientX, clientY, isInitialDown, target) {
+    if (isInitialDown && target && target.closest) {
+      const hitBtn = target.closest(".ctrl-btn[data-key]");
+      if (hitBtn && hitBtn.dataset.key in dpadBtns) {
+        return hitBtn.dataset.key;
+      }
+    }
+    const rect = dpadEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    const deadzone = Math.min(rect.width, rect.height) * 0.14;
+    if (Math.hypot(dx, dy) < deadzone) return null;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      return dx < 0 ? "left" : "right";
+    }
+    return dy < 0 ? "up" : "down";
+  }
+
+  if (dpadEl) {
+    dpadEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      window.RaccoonAudio.unlock();
+      if (dpadEl.setPointerCapture) {
+        try { dpadEl.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      const dir = resolveDpadDir(e.clientX, e.clientY, true, e.target);
+      dpadPointers.set(e.pointerId, dir);
+      syncDpadState();
+    });
+
+    dpadEl.addEventListener("pointermove", (e) => {
+      if (!dpadPointers.has(e.pointerId)) return;
+      e.preventDefault();
+      const nextDir = resolveDpadDir(e.clientX, e.clientY, false, null);
+      if (dpadPointers.get(e.pointerId) !== nextDir) {
+        dpadPointers.set(e.pointerId, nextDir);
+        syncDpadState();
+      }
+    });
+
+    const releaseDpad = (e) => {
+      if (!dpadPointers.has(e.pointerId)) return;
+      e.preventDefault();
+      dpadPointers.delete(e.pointerId);
+      syncDpadState();
+    };
+
+    dpadEl.addEventListener("pointerup", releaseDpad);
+    dpadEl.addEventListener("pointercancel", releaseDpad);
+    dpadEl.addEventListener("lostpointercapture", releaseDpad);
+    dpadEl.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+
+  // 점프 등 방향 패드 외 버튼 (멀티터치 대응 pointer events)
   document.querySelectorAll(".ctrl-btn").forEach((btn) => {
+    if (dpadEl && dpadEl.contains(btn)) return;
     const key = btn.dataset.key;
     const activePointers = new Set();
 

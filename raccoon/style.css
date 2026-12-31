@@ -431,7 +431,7 @@ body {
   touch-action: none;
 }
 
-/* 십자 방향 패드 */
+/* 십자 방향 패드 (탭 + 드래그 조이패드 겸용) */
 .dpad {
   display: grid;
   grid-template-columns: repeat(3, 64px);
@@ -439,6 +439,7 @@ body {
   gap: 6px;
   align-items: stretch;
   justify-items: stretch;
+  touch-action: none;
 }
 
 .dpad-up    { grid-column: 2; grid-row: 1; }
