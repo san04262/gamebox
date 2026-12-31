@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <!-- 배경 장식 -->
@@ -25,7 +25,7 @@
       <div class="hero-badge">TAEYOUNG'S ARCADE</div>
       <h1 class="hero-title">
         <span class="title-emoji" aria-hidden="true">🎮</span>
-        <span class="title-text">태영이의 게임박스 <span class="hero-version">(v1.0.1)</span></span>
+        <span class="title-text">태영이의 게임박스 <span class="hero-version">(v1.0.2)</span></span>
       </h1>
       <p class="hero-sub">하고 싶은 게임을 골라 눌러보세요!</p>
     </header>
@@ -280,6 +280,59 @@
           <h2 class="card-title">두더지 잡기</h2>
           <p class="card-desc">큼직한 3×3 구멍에서 쑥 올라오는 두더지를 마우스·손가락으로 콕! 잡아보세요!</p>
           <span class="play-btn btn-mole">게임하기 ▶</span>
+        </div>
+      </a>
+      <!-- 카드 뽑기 -->
+      <a class="game-card card-card" href="./card-draw/index.html">
+        <div class="card-art art-card" aria-hidden="true">
+          <svg viewBox="0 0 240 132" class="art-svg">
+            <!-- 상단 NPC 귀여운 토끼 얼굴 -->
+            <g transform="translate(96, 2)">
+              <ellipse cx="14" cy="14" rx="5.5" ry="12" transform="rotate(-10 14 14)" fill="#fff5f7" stroke="#6b4226" stroke-width="2" />
+              <ellipse cx="34" cy="14" rx="5.5" ry="12" transform="rotate(10 34 14)" fill="#fff5f7" stroke="#6b4226" stroke-width="2" />
+              <ellipse cx="24" cy="30" rx="18" ry="15" fill="#fff5f7" stroke="#6b4226" stroke-width="2" />
+              <circle cx="18" cy="29" r="2.2" fill="#231914" />
+              <circle cx="30" cy="29" r="2.2" fill="#231914" />
+              <ellipse cx="24" cy="34" rx="3" ry="2" fill="#fb7185" />
+            </g>
+            <!-- NPC 팔 -->
+            <rect x="74" y="34" width="16" height="20" rx="8" fill="#f472b6" stroke="#9d174d" stroke-width="1.5" />
+            <rect x="150" y="34" width="16" height="20" rx="8" fill="#f472b6" stroke="#9d174d" stroke-width="1.5" />
+            <!-- 중앙 원형 라인 -->
+            <circle cx="120" cy="67" r="28" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2" stroke-dasharray="5 4" />
+            <!-- 중앙 카드 덱 -->
+            <rect x="102" y="49" width="32" height="40" rx="6" transform="rotate(-5 118 69)" fill="#ff8f6b" stroke="#fff" stroke-width="2" />
+            <rect x="105" y="46" width="32" height="40" rx="6" fill="url(#cardGrad)" stroke="#fff" stroke-width="2.5" />
+            <defs>
+              <linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff5f6d" />
+                <stop offset="100%" stop-color="#ffc371" />
+              </linearGradient>
+            </defs>
+            <text x="121" y="72" text-anchor="middle" font-size="18" fill="#ffffff" font-weight="bold">★</text>
+            <!-- 좌측 카운트다운 표시 -->
+            <text x="54" y="74" text-anchor="middle" font-size="20" fill="#fde047" font-weight="900">GO!</text>
+            <!-- 하단 유저 양손 -->
+            <g transform="translate(64, 92)">
+              <rect x="4" y="18" width="22" height="26" rx="6" fill="#3b82f6" />
+              <ellipse cx="15" cy="14" rx="11" ry="10" fill="#ffd2b3" stroke="#c88d67" stroke-width="1.8" />
+            </g>
+            <g transform="translate(148, 92)">
+              <rect x="4" y="18" width="22" height="26" rx="6" fill="#3b82f6" />
+              <ellipse cx="15" cy="14" rx="11" ry="10" fill="#ffd2b3" stroke="#c88d67" stroke-width="1.8" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="card-body">
+          <div class="tag-row">
+            <span class="tag">#스피드터치</span>
+            <span class="tag">#3판2승제</span>
+            <span class="tag">#10스테이지</span>
+          </div>
+          <h2 class="card-title">카드 뽑기 대결</h2>
+          <p class="card-desc">3·2·1 카운트가 끝나면 동물 친구보다 먼저 테이블 가운데 카드를 톡! 잡아보세요!</p>
+          <span class="play-btn btn-card">게임하기 ▶</span>
         </div>
       </a>
     </main>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e6b4a" />
+  <title>카드 뽑기 🃏</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=6" />
+</head>
+<body>
+  <div class="app">
+    <!-- 상단 공통 HUD -->
+    <header class="top-bar">
+      <div class="top-left">
+        <a href="../index.html" class="icon-btn" title="게임박스 목록으로" aria-label="게임박스 목록으로">🏠</a>
+        <div class="mode-pill" id="stageBadge">STAGE 1</div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill speed-pill" title="NPC 반응 속도">
+          <span class="stat-icon">⏱️</span>
+          <span>속도</span>
+          <span id="npcSpeedText">1.0초</span>
+        </div>
+      </div>
+
+      <div class="top-right">
+        <button class="icon-btn" id="openOptionsBtn" type="button" title="옵션 설정" aria-label="옵션 설정">⚙️</button>
+        <button class="icon-btn" id="restartBtn" type="button" title="다시 시작" aria-label="다시 시작">🔄</button>
+      </div>
+    </header>
+
+    <!-- 게임 무대 (세로 3등분: 상단 NPC / 중앙 테이블 / 하단 유저) -->
+    <main class="stage-area" id="stageArea">
+      <!-- 1/3 상단: NPC 영역 -->
+      <section class="zone zone-npc" id="npcZone" aria-label="NPC 영역">
+        <div class="npc-character" id="npcCharacter">
+          <!-- NPC 귀/머리/얼굴 SVG는 game.js에서 스테이지별로 그림 -->
+          <div class="npc-face-wrap" id="npcFaceWrap"></div>
+          <div class="npc-name-tag" id="npcNameTag">Lv.1 느긋한 토끼</div>
+          <div class="npc-speech hidden" id="npcSpeech">준비됐어!</div>
+
+          <!-- NPC 양팔 (얼굴 어깨 너비에 맞춰 테이블 위로 노출) -->
+          <div class="npc-arms" id="npcArms" aria-hidden="true">
+            <div class="arm npc-arm left" id="npcArmLeft">
+              <div class="arm-sleeve"></div>
+              <div class="paw"></div>
+            </div>
+            <div class="arm npc-arm right" id="npcArmRight">
+              <div class="arm-sleeve"></div>
+              <div class="paw"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NPC가 가져가서 뒤집는 카드 슬롯 -->
+        <div class="revealed-card-slot npc-slot" id="npcCardSlot" aria-hidden="true"></div>
+      </section>
+
+      <!-- 2/3 중앙: 가로 전체 크기 카드 테이블 -->
+      <section class="zone zone-table" id="tableZone" aria-label="카드 테이블">
+        <div class="table-rail top-rail"></div>
+
+        <div class="table-felt">
+          <!-- 인게임 3판 2승제 스코어보드 (테이블 상단 좌측) -->
+          <div class="table-scoreboard" title="3판 2승제 점수" aria-live="polite">
+            <div class="sb-row">
+              <span class="sb-name player">나</span>
+              <span class="win-dots" id="playerDots" aria-label="내 승수">
+                <span class="dot"></span>
+                <span class="dot"></span>
+              </span>
+            </div>
+            <div class="sb-row">
+              <span class="sb-name npc" id="npcShortName">토끼</span>
+              <span class="win-dots" id="npcDots" aria-label="NPC 승수">
+                <span class="dot"></span>
+                <span class="dot"></span>
+              </span>
+            </div>
+          </div>
+
+          <!-- 카운트다운 / 상태 안내 오버레이 배지 (화면 정중앙) -->
+          <div class="table-signal" id="tableSignal" aria-live="polite">
+            <span class="signal-text" id="signalText">3</span>
+          </div>
+
+          <!-- 반응속도 결과 칩 -->
+          <div class="reaction-chip hidden" id="reactionChip">0.32초!</div>
+
+          <!-- 가운데 카드 덱 -->
+          <button
+            type="button"
+            class="deck-area"
+            id="cardDeckBtn"
+            aria-label="카드 뽑기"
+            title="지금! 표시가 뜨면 카드를 터치하세요!"
+          >
+            <span class="deck-card layer-4" aria-hidden="true"></span>
+            <span class="deck-card layer-3" aria-hidden="true"></span>
+            <span class="deck-card layer-2" aria-hidden="true"></span>
+            <span class="deck-card layer-1" aria-hidden="true"></span>
+            <span class="deck-card top-card" id="topCard">
+              <span class="card-back-pattern">
+                <span class="card-back-icon">★</span>
+              </span>
+            </span>
+          </button>
+
+          <!-- 잡아서 이동·뒤집히는 액션 카드 -->
+          <div class="action-card-wrap hidden" id="actionCardWrap" aria-hidden="true">
+            <div class="flip-card" id="flipCard">
+              <div class="flip-face flip-back">
+                <span class="card-back-pattern">
+                  <span class="card-back-icon">★</span>
+                </span>
+              </div>
+              <div class="flip-face flip-front" id="flipFront">
+                <span class="front-corner tl" id="frontCornerTL">★</span>
+                <span class="front-emoji" id="frontEmoji">👑</span>
+                <span class="front-label" id="frontLabel">WIN!</span>
+                <span class="front-corner br" id="frontCornerBR">★</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-rail bottom-rail"></div>
+      </section>
+
+      <!-- 3/3 하단: 유저 영역 (왼손 / 오른손 노출) -->
+      <section class="zone zone-player" id="playerZone" aria-label="플레이어 영역">
+        <!-- 유저가 가져가서 뒤집는 카드 슬롯 -->
+        <div class="revealed-card-slot player-slot" id="playerCardSlot" aria-hidden="true"></div>
+
+        <!-- 유저 양손 (테이블 가장자리 아래에 노출) -->
+        <div class="player-hands" id="playerHands" aria-hidden="true">
+          <div class="hand-arm player-arm left" id="playerArmLeft">
+            <div class="human-sleeve left-sleeve"></div>
+            <div class="human-hand left-hand">
+              <span class="finger thumb"></span>
+              <span class="finger f1"></span>
+              <span class="finger f2"></span>
+              <span class="finger f3"></span>
+              <span class="finger f4"></span>
+              <span class="palm"></span>
+            </div>
+          </div>
+
+          <div class="hand-arm player-arm right" id="playerArmRight">
+            <div class="human-sleeve right-sleeve"></div>
+            <div class="human-hand right-hand">
+              <span class="finger thumb"></span>
+              <span class="finger f1"></span>
+              <span class="finger f2"></span>
+              <span class="finger f3"></span>
+              <span class="finger f4"></span>
+              <span class="palm"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="player-tip" id="playerTip">카운트가 끝나면 카드를 톡! 터치하세요!</div>
+      </section>
+
+      <!-- 옵션 설정 모달 -->
+      <div class="overlay hidden" id="optionsModal" role="dialog" aria-modal="true" aria-label="옵션 설정">
+        <div class="overlay-card options-card">
+          <div class="options-header">
+            <h2 class="options-title">⚙️ 옵션 설정</h2>
+            <button class="close-x-btn" id="closeOptionsBtn" type="button" title="닫기" aria-label="닫기">✖</button>
+          </div>
+
+          <div class="options-list">
+            <div class="option-row">
+              <div class="option-info">
+                <span class="option-title">🔊 게임 소리</span>
+                <span class="option-sub">배경음악 · 효과음 전체</span>
+              </div>
+              <button class="option-toggle-btn" id="soundToggleBtn" type="button">🔊 켜짐</button>
+            </div>
+
+            <div class="option-row">
+              <div class="option-info">
+                <span class="option-title">🎵 배경음악</span>
+                <span class="option-sub">두근두근 카드 테이블 BGM</span>
+              </div>
+              <button class="option-toggle-btn" id="bgmToggleBtn" type="button">🎵 켜짐</button>
+            </div>
+
+            <div class="option-row option-volume-row">
+              <div class="option-volume-head">
+                <span class="option-title">🎚️ 사운드 크기</span>
+                <span class="volume-value-pill" id="volPercent">85%</span>
+              </div>
+              <div class="volume-slider-wrap">
+                <span>🔈</span>
+                <input type="range" id="volSlider" class="vol-slider" min="0" max="100" step="5" value="85" aria-label="사운드 크기" />
+                <span>🔊</span>
+              </div>
+            </div>
+
+            <div class="option-row option-stage-row">
+              <div class="option-volume-head">
+                <span class="option-title">🗺️ 스테이지 선택</span>
+                <span class="volume-value-pill" id="unlockedPill">최고 1</span>
+              </div>
+              <div class="stage-picker" id="stagePicker" role="group" aria-label="스테이지 선택"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 새로 시작 확인 모달 -->
+      <div class="overlay hidden" id="restartModal" role="dialog" aria-modal="true" aria-label="새로 시작 확인">
+        <div class="overlay-card">
+          <div class="overlay-emoji" aria-hidden="true">🔄</div>
+          <h2 class="overlay-title">이 스테이지를 다시 할까요?</h2>
+          <p class="overlay-desc">현재 판 승패 기록이 처음으로 돌아가요!</p>
+          <div class="btn-row">
+            <button class="secondary-btn" id="cancelRestartBtn" type="button">아니오</button>
+            <button class="primary-btn" id="confirmRestartBtn" type="button">예</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 시작 오버레이 -->
+      <div class="overlay" id="startOverlay">
+        <div class="overlay-card">
+          <div class="overlay-emoji" aria-hidden="true">🃏</div>
+          <h1 class="overlay-title">카드 뽑기 대결!</h1>
+          <p class="overlay-desc">
+            <strong>3 · 2 · 1</strong> 카운트가 끝나면<br />
+            테이블 가운데 카드를 <strong>먼저 터치</strong>하세요!<br />
+            3판 중 <strong>2판 먼저 이기면</strong> 스테이지 클리어!
+          </p>
+          <div class="rule-chips">
+            <span class="rule-chip">🐾 총 10스테이지</span>
+            <span class="rule-chip">🏆 3판 2승제</span>
+            <span class="rule-chip">⚡ 1.0초 → 0.1초</span>
+          </div>
+          <button class="primary-btn" id="startBtn" type="button">게임 시작 ▶</button>
+        </div>
+      </div>
+
+      <!-- 스테이지 결과 오버레이 -->
+      <div class="overlay hidden" id="stageResultOverlay">
+        <div class="overlay-card">
+          <div class="overlay-emoji" id="resultEmoji" aria-hidden="true">🎉</div>
+          <h2 class="overlay-title" id="resultTitle">스테이지 클리어!</h2>
+          <p class="overlay-desc" id="resultDesc">우와! 손이 번개처럼 빨랐어요!</p>
+
+          <div class="result-grid">
+            <div class="result-box">
+              <span>최종 스코어</span>
+              <strong id="finalScoreText">2 : 0</strong>
+            </div>
+            <div class="result-box">
+              <span>상대 속도</span>
+              <strong id="finalSpeedText">1.0초</strong>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="secondary-btn" id="stageRetryBtn" type="button">다시하기</button>
+            <button class="primary-btn" id="nextStageBtn" type="button">다음 스테이지 ▶</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="audio.js?v=6"></script>
+  <script src="game.js?v=6"></script>
+</body>
+</html>
